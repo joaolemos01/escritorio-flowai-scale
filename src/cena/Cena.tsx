@@ -1,8 +1,9 @@
 import { CameraControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
 import { SALA, type Planta, type SalaPosta } from '../planta/planta'
+import { telaCompacta } from '../interface/tela'
 import { Detalhes } from './Detalhes'
 import { enquadrar } from './enquadrar'
 import { Etiquetas, etiquetasDe, Projetor } from './Etiquetas'
@@ -25,9 +26,14 @@ function Camera({ planta, sala }: { planta: Planta; sala: SalaPosta | undefined 
     const [min, max] = sala
       ? [new Vector3(sala.x - r, 0, sala.z - r), new Vector3(sala.x + r, 2, sala.z + r)]
       : [new Vector3(0, 0, -7.8), new Vector3(planta.largura, 1.8, 7.8)]
-    const azimute = !sala ? 0.3 : sala.fileira === 'norte' ? 0.5 : Math.PI - 0.5
-    const largo = size.width > 720 // nas telas largas, o painel cobre a esquerda
-    const e = enquadrar(min, max, azimute, sala ? 0.8 : 0.82, fov, { largura: size.width, altura: size.height, livreEsq: largo ? 256 : 0, margem: sala ? 40 : 28 })
+    const { width: largura, height: altura } = size
+    const compacta = telaCompacta(largura, altura), emPe = altura > largura
+    const tela = compacta
+      ? { largura, altura, esq: 0, dir: sala && !emPe ? 300 : 0, topo: 56, baixo: sala && emPe ? 236 : 72, margem: 10 }
+      : { largura, altura, esq: 256, dir: 0, topo: 0, baixo: 0, margem: sala ? 40 : 28 }
+    // em pé, o prédio fica no comprimento da tela
+    const azimute = !sala ? (emPe ? -1.3 : 0.3) : sala.fileira === 'norte' ? 0.5 : Math.PI - 0.5
+    const e = enquadrar(min, max, azimute, sala ? 0.8 : emPe ? 0.95 : 0.82, fov, tela)
     c.maxDistance = Math.max(e.dist * 1.6, 60)
     const voar = !primeira.current && !semAnimacao()
     primeira.current = false
@@ -69,12 +75,13 @@ function Mundo({ planta, aberta, abrir }: Props) {
   }, [planta])
   const recepcao = planta.salas.find((s) => s.sala.id === 'recepcao')
   const meio = planta.largura / 2
+  const [sombra] = useState((): [number, number] => (telaCompacta(innerWidth, innerHeight) ? [2048, 2048] : [4096, 4096]))
   const luz = useMemo(() => new Vector3(meio + 14, 26, 12), [meio])
   return (
     <>
       <Camera planta={planta} sala={sala} />
       <hemisphereLight args={['#eaf4ff', '#7a6048', 1.5]} />
-      <directionalLight position={luz} intensity={2.6} color="#ffe9cc" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.03}
+      <directionalLight position={luz} intensity={2.6} color="#ffe9cc" castShadow shadow-mapSize={sombra} shadow-bias={-0.0004} shadow-normalBias={0.03}
         shadow-camera-left={-meio - 4} shadow-camera-right={meio + 4} shadow-camera-top={18} shadow-camera-bottom={-18} shadow-camera-far={70}
         ref={(l) => { if (l) { l.target.position.set(meio, 0, 0); l.target.updateMatrixWorld() } }} />
       <SombraFixa quando={abertos} />
@@ -83,7 +90,7 @@ function Mundo({ planta, aberta, abrir }: Props) {
       {planta.salas.map((s) => (
         <group key={s.sala.id}>
           <mesh position={[s.x, 0.5, s.z]} visible={false}
-            onClick={(e) => { e.stopPropagation(); if (e.delta < 5) abrir(s.sala.id) }}
+            onClick={(e) => { e.stopPropagation(); if (e.delta < 10) abrir(s.sala.id) }}
             onPointerOver={() => { document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}>
             <boxGeometry args={[SALA, 1, SALA]} /><meshBasicMaterial />
           </mesh>

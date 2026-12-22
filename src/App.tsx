@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Cena } from './cena/Cena'
 import { SALAS } from './dados/salas'
-import { Cartao, Lista, Topo } from './interface/Interface'
+import { Carregando, Cartao, Lista, Topo, Voltar } from './interface/Interface'
 import { calcularPlanta } from './planta/planta'
 
 const temWebGL = () => {
@@ -26,7 +26,9 @@ export function App() {
           <p className="sem-3d">Este navegador está sem suporte a 3D (WebGL). Ative a aceleração de hardware ou abra em outro navegador.</p>
         )}
       </main>
+      {webgl && <Carregando />}
       <Topo />
+      {!sala && <Voltar />}
       <Lista salas={planta.salas.map((s) => s.sala)} aberta={aberta} abrir={setAberta} />
       {sala && <Cartao sala={sala} fechar={() => setAberta(null)} />}
     </>

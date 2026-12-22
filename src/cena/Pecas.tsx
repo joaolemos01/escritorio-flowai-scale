@@ -29,7 +29,7 @@ function Copias({ malha, material, local, moveis }: { malha: BufferGeometry; mat
 }
 
 function Modelo({ nome, moveis }: { nome: NomeModelo; moveis: MovelNoMundo[] }) {
-  const { scene } = useGLTF(`./${MODELOS[nome].arquivo}`, false, false)
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}${MODELOS[nome].arquivo}`, false, false)
   const partes = useMemo(() => {
     scene.updateMatrixWorld(true)
     const achadas: Mesh[] = []

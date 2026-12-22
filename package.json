@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "site": "tsc --noEmit && vite build --mode site --emptyOutDir --outDir",
     "test": "vitest run",
     "verificar": "node scripts/verificar.mjs",
     "modelos": "node scripts/modelos.mjs",
