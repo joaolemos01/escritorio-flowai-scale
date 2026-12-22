@@ -47,6 +47,17 @@ kbd { float: right; font: inherit; font-size: 0.7rem; color: var(--fraco); borde
   background: rgb(8 12 17 / 0.82); border-left: 4px solid var(--cor); pointer-events: none;
 }
 .etiqueta.posto { font-weight: 500; font-size: 11px; border-left-width: 0; border-bottom: 2px solid var(--cor); padding: 2px 7px; }
+.etiqueta.pessoa { border-left-width: 0; border-bottom: 2px solid var(--cor); padding: 3px 9px; text-align: center; font-size: 11px; }
+.etiqueta small { display: block; font-size: 10.5px; font-weight: 450; color: var(--fraco); }
+.etiqueta.waiting { background: #b9fc01; color: #080c11; border-color: #b9fc01; }
+.etiqueta.waiting small { color: #080c11; font-weight: 600; }
+.topo { flex-wrap: wrap; }
+.ligacao { flex-basis: 100%; margin: 0; white-space: nowrap; font-size: 0.72rem; color: var(--fraco); }
+.ligacao.ligada::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #b9fc01; }
+.gente { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.82rem; color: var(--fraco); }
+.gente li { padding: 3px 0; }
+.gente b { color: var(--texto); font-weight: 600; }
+.gente .waiting, .gente .waiting b { color: #b9fc01; }
 .etiqueta.vaga { color: var(--fraco); font-weight: 500; }
 .creditos { display: block; padding: 6px 8px 2px; font-size: 0.7rem; color: var(--fraco); }
 .voltar {
@@ -58,6 +69,8 @@ kbd { float: right; font: inherit; font-size: 0.7rem; color: var(--fraco); borde
   position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 18px; font-size: 0.9rem; white-space: nowrap;
   background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; pointer-events: none;
 }
+
+@media (min-width: 721px) and (min-height: 481px) { .topo:has(.ligacao) { row-gap: 2px; } .topo:has(.ligacao) ~ .lista { top: 92px; max-height: calc(100vh - 112px); } }
 
 /* Celular, em pé ou deitado: a lista vira uma faixa de botões embaixo. */
 @media (max-width: 720px), (max-height: 480px) {

@@ -1,5 +1,5 @@
 // Traz as peças que faltam, mede cada uma e escreve src/dados/modelos.ts e CREDITOS.md.
-import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { Box3, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 
@@ -46,10 +46,19 @@ export type NomeModelo = keyof typeof MODELOS
 `)
 writeFileSync('CREDITOS.md', `# Créditos dos modelos 3D
 
-Todos são da Polyfork, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os arquivos não foram alterados;
+Todos são da Polyfork, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os arquivos das peças não foram alterados;
 na cena, algumas peças aparecem em outro tamanho.
 
 ${prontas.map((p) => `- \`${p.nome}.glb\`: ${p.credito}`).join('\n')}
+`)
+const pessoas = JSON.parse(readFileSync('scripts/pessoas.json', 'utf8'))
+appendFileSync('CREDITOS.md', `
+## Personagens
+
+Também da Polyfork, CC BY 4.0. **Arquivos modificados:** as roupas e o corpo viraram uma malha só, as animações e a
+maleta saíram. As poses são feitas por código.
+
+${Object.entries(pessoas).map(([nome, p]) => `- \`${nome}.glb\`: ${p.credito}`).join('\n')}
 `)
 const conta = {}
 for (const p of prontas) conta[p.como] = (conta[p.como] ?? 0) + 1

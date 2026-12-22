@@ -1,6 +1,8 @@
 import { useProgress } from '@react-three/drei'
 import { useEffect, useRef } from 'react'
 import type { Sala } from '../dados/tipos'
+import type { Colocada } from '../vida/lugares'
+import type { Ligacao } from '../vida/useGente'
 
 /** Endereço de volta, quando o escritório está publicado dentro do site. */
 const VOLTAR: string = import.meta.env.VITE_VOLTAR ?? ''
@@ -9,11 +11,14 @@ const CREDITOS = 'https://github.com/joaolemos01/escritorio-flowai-scale/blob/ma
 const situacao = (s: Sala) =>
   s.situacao === 'em-obras' ? 'em obras' : s.postos.length ? `${s.postos.length} postos` : 'área comum'
 
-export function Topo() {
+const LIGACAO: Partial<Record<Ligacao, string>> = { ligada: 'Ao vivo', desligada: 'Sem ligação com o Claude Code' }
+
+export function Topo({ ligacao }: { ligacao: Ligacao }) {
   return (
     <header className="topo">
       <img src={`${import.meta.env.BASE_URL}marca.svg`} alt="" width="34" height="24" />
       <h1>Escritório <span>FlowAI Scale</span></h1>
+      {LIGACAO[ligacao] && <p className={`ligacao ${ligacao}`} role="status">{LIGACAO[ligacao]}</p>}
     </header>
   )
 }
@@ -61,15 +66,17 @@ export function Lista({ salas, aberta, abrir }: Navegar & { salas: Sala[] }) {
   )
 }
 
-export function Cartao({ sala, fechar }: { sala: Sala; fechar: () => void }) {
+export function Cartao({ sala, gente, fechar }: { sala: Sala; gente: Colocada[]; fechar: () => void }) {
   return (
     <aside className="cartao" aria-live="polite" style={{ '--cor': sala.cor } as React.CSSProperties}>
       <button type="button" className="fechar" aria-label="Fechar" onClick={fechar}>×</button>
       <h2>{sala.nome}</h2>
       <p>{sala.descricao}</p>
-      {sala.postos.length > 0 && <ol>{sala.postos.map((p) => <li key={p}>{p}</li>)}</ol>}
+      {sala.postos.length > 0 && gente.length === 0 && <ol>{sala.postos.map((p) => <li key={p}>{p}</li>)}</ol>}
       {sala.qa && <p className="qa">Passa pelo QA antes de sair</p>}
-      <p className="vazio">{sala.situacao === 'em-obras' ? 'Sala em obras' : 'Nenhum agente aqui ainda'}</p>
+      {gente.length > 0 ? (
+        <ul className="gente">{gente.map((p) => <li key={p.id} className={p.status}><b>{p.titulo}</b> {p.task}</li>)}</ul>
+      ) : <p className="vazio">{sala.situacao === 'em-obras' ? 'Sala em obras' : 'Ninguém aqui agora'}</p>}
     </aside>
   )
 }

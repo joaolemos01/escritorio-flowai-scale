@@ -2,14 +2,22 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, type CSSProperties, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import type { Planta } from '../planta/planta'
+import type { Colocada } from '../vida/lugares'
+import type { Situacao } from '../vida/tipos'
 
-export type Etiqueta = { chave: string; texto: string; em: [number, number, number]; cor?: string; tipo?: 'posto' | 'vaga' }
+export type Etiqueta = { chave: string; texto: string; em: [number, number, number]; cor?: string; tipo?: 'posto' | 'vaga' | 'pessoa'; status?: Situacao; tarefa?: string }
 
-export function etiquetasDe(planta: Planta, aberta: string | null): Etiqueta[] {
+export function etiquetasDe(planta: Planta, aberta: string | null, gente: Colocada[] = []): Etiqueta[] {
   const sala = planta.salas.find((s) => s.sala.id === aberta)
   if (sala) {
     if (sala.sala.situacao !== 'pronta') return []
-    return sala.postos.map((p) => ({ chave: p.endereco, texto: p.nome, em: [p.mesa[0], 1.5, p.mesa[1]], cor: sala.sala.cor, tipo: 'posto' }))
+    const aqui = gente.filter((p) => p.sala === aberta), ocupados = new Set(aqui.map((p) => p.posto.endereco))
+    const pessoas = aqui.map((p): Etiqueta => ({
+      chave: p.id, texto: p.titulo, em: [p.pos[0], p.status === 'waiting' ? 2.1 : p.status === 'idle' || p.boss ? 1.95 : 1.55, p.pos[1]],
+      cor: p.cor, tipo: 'pessoa', status: p.status, tarefa: p.task,
+    }))
+    const livres = sala.postos.filter((p) => !ocupados.has(p.endereco)).map((p): Etiqueta => ({ chave: p.endereco, texto: p.nome, em: [p.mesa[0], 1.5, p.mesa[1]], cor: sala.sala.cor, tipo: 'posto' }))
+    return [...livres, ...pessoas]
   }
   const [vaga] = planta.vagas
   return [
@@ -23,7 +31,9 @@ export function Etiquetas({ lista, camada }: { lista: Etiqueta[]; camada: RefObj
   return (
     <div ref={camada} className="etiquetas" aria-hidden="true">
       {lista.map((e) => (
-        <div key={e.chave} className={`etiqueta ${e.tipo ?? ''}`} data-em={e.em.join(' ')} style={{ '--cor': e.cor } as CSSProperties}>{e.texto}</div>
+        <div key={e.chave} className={`etiqueta ${e.tipo ?? ''} ${e.status ?? ''}`} data-em={e.em.join(' ')} style={{ '--cor': e.cor } as CSSProperties}>
+          {e.texto}{e.tarefa && <small>{e.tarefa}</small>}
+        </div>
       ))}
     </div>
   )

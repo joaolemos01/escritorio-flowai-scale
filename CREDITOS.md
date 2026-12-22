@@ -1,6 +1,6 @@
 # Créditos dos modelos 3D
 
-Todos são da Polyfork, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os arquivos não foram alterados;
+Todos são da Polyfork, licença [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Os arquivos das peças não foram alterados;
 na cena, algumas peças aparecem em outro tamanho.
 
 - `abajur.glb`: Table Lamp by Polyfork (https://polyfork.dev/asset/table-lamp-e25998), CC BY 4.0
@@ -72,3 +72,16 @@ na cena, algumas peças aparecem em outro tamanho.
 - `teclado.glb`: Desk Keyboard by Polyfork (https://polyfork.dev/asset/desk-keyboard-6cd4d9), CC BY 4.0
 - `telao.glb`: Meeting Room Display by Polyfork (https://polyfork.dev/asset/meeting-room-display-fddfc3), CC BY 4.0
 - `tv.glb`: Flat Screen Television by Polyfork (https://polyfork.dev/asset/flat-screen-television-97b1f3), CC BY 4.0
+
+## Personagens
+
+Também da Polyfork, CC BY 4.0. **Arquivos modificados:** as roupas e o corpo viraram uma malha só, as animações e a
+maleta saíram. As poses são feitas por código.
+
+- `pessoa-1.glb`: Young father by Polyfork (https://polyfork.dev/asset/young-father-base), CC BY 4.0
+- `pessoa-2.glb`: Office worker by Polyfork (https://polyfork.dev/asset/office-worker-base), CC BY 4.0
+- `pessoa-3.glb`: Man walking by Polyfork (https://polyfork.dev/asset/man-walking-base), CC BY 4.0
+- `pessoa-4.glb`: Riverside jogger by Polyfork (https://polyfork.dev/asset/riverside-jogger-base), CC BY 4.0
+- `pessoa-5.glb`: Shift supervisor by Polyfork (https://polyfork.dev/asset/shift-supervisor-base), CC BY 4.0
+- `pessoa-6.glb`: Office worker in a light suit by Polyfork (https://polyfork.dev/asset/office-worker-in-a-light-suit-base), CC BY 4.0
+- `robo.glb`: Service Robot by Polyfork (https://polyfork.dev/asset/service-robot-93f82e), CC BY 4.0

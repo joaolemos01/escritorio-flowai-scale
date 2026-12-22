@@ -10,6 +10,7 @@
     "test": "vitest run",
     "verificar": "node scripts/verificar.mjs",
     "modelos": "node scripts/modelos.mjs",
+    "pessoas": "node scripts/pessoas.mjs && node scripts/modelos.mjs",
     "prepare": "git config core.hooksPath .githooks"
   },
   "dependencies": {

@@ -2,6 +2,7 @@ import { CameraControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
+import type { Colocada } from '../vida/lugares'
 import { SALA, type Planta, type SalaPosta } from '../planta/planta'
 import { telaCompacta } from '../interface/tela'
 import { Detalhes } from './Detalhes'
@@ -9,9 +10,10 @@ import { enquadrar } from './enquadrar'
 import { Etiquetas, etiquetasDe, Projetor } from './Etiquetas'
 import { Marca } from './Marca'
 import { Pecas } from './Pecas'
+import { Pessoas } from './Pessoas'
 import { Predio, useLadosAbertos } from './Predio'
 
-type Props = { planta: Planta; aberta: string | null; abrir: (id: string | null) => void }
+type Props = { planta: Planta; gente: Colocada[]; aberta: string | null; abrir: (id: string | null) => void }
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function Camera({ planta, sala }: { planta: Planta; sala: SalaPosta | undefined }) {
@@ -66,7 +68,7 @@ function SombraFixa({ quando }: { quando: unknown }) {
   return null
 }
 
-function Mundo({ planta, aberta, abrir }: Props) {
+function Mundo({ planta, gente, aberta, abrir }: Props) {
   const abertos = useLadosAbertos()
   const sala = planta.salas.find((s) => s.sala.id === aberta)
   const { chao, norte, sul } = useMemo(() => {
@@ -87,6 +89,7 @@ function Mundo({ planta, aberta, abrir }: Props) {
       <SombraFixa quando={abertos} />
       <Predio planta={planta} abertos={abertos} naParede={{ norte: <><Pecas moveis={norte} /><Detalhes salas={planta.salas} /></>, sul: <><Pecas moveis={sul} />{recepcao && <Marca em={[recepcao.x - 0.7, 1.55, recepcao.z + 2.9]} giro={Math.PI} />}</> }} />
       <Pecas moveis={chao} />
+      <Pessoas gente={gente} />
       {planta.salas.map((s) => (
         <group key={s.sala.id}>
           <mesh position={[s.x, 0.5, s.z]} visible={false}
@@ -108,7 +111,7 @@ export function Cena(props: Props) {
     const t = setTimeout(() => dispatchEvent(new Event('resize')), 0)
     return () => clearTimeout(t)
   }, [])
-  const lista = useMemo(() => etiquetasDe(props.planta, props.aberta), [props.planta, props.aberta])
+  const lista = useMemo(() => etiquetasDe(props.planta, props.aberta, props.gente), [props.planta, props.aberta, props.gente])
   return (
     <div className="palco">
       <Canvas frameloop="demand" shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 28, near: 0.5, far: 400 }}>

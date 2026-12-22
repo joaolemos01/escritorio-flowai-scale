@@ -1,0 +1,23 @@
+{
+  "pessoa-1": {
+    "credito": "Young father by Polyfork (https://polyfork.dev/asset/young-father-base), CC BY 4.0"
+  },
+  "pessoa-2": {
+    "credito": "Office worker by Polyfork (https://polyfork.dev/asset/office-worker-base), CC BY 4.0"
+  },
+  "pessoa-3": {
+    "credito": "Man walking by Polyfork (https://polyfork.dev/asset/man-walking-base), CC BY 4.0"
+  },
+  "pessoa-4": {
+    "credito": "Riverside jogger by Polyfork (https://polyfork.dev/asset/riverside-jogger-base), CC BY 4.0"
+  },
+  "pessoa-5": {
+    "credito": "Shift supervisor by Polyfork (https://polyfork.dev/asset/shift-supervisor-base), CC BY 4.0"
+  },
+  "pessoa-6": {
+    "credito": "Office worker in a light suit by Polyfork (https://polyfork.dev/asset/office-worker-in-a-light-suit-base), CC BY 4.0"
+  },
+  "robo": {
+    "credito": "Service Robot by Polyfork (https://polyfork.dev/asset/service-robot-93f82e), CC BY 4.0"
+  }
+}
