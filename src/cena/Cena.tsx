@@ -1,0 +1,112 @@
+import { CameraControls } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useRef } from 'react'
+import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
+import { SALA, type Planta, type SalaPosta } from '../planta/planta'
+import { enquadrar } from './enquadrar'
+import { Etiquetas, etiquetasDe, Projetor } from './Etiquetas'
+import { Pecas } from './Pecas'
+import { Predio, useLadosAbertos } from './Predio'
+
+type Props = { planta: Planta; aberta: string | null; abrir: (id: string | null) => void }
+const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function Camera({ planta, sala }: { planta: Planta; sala: SalaPosta | undefined }) {
+  const ref = useRef<CameraControls>(null)
+  const primeira = useRef(true)
+  const { camera, size, invalidate } = useThree()
+  useEffect(() => {
+    const c = ref.current!
+    c.setBoundary(new Box3(new Vector3(0, 0, -7), new Vector3(planta.largura, 1.5, 7)))
+    const { fov } = camera as PerspectiveCamera
+    const r = SALA / 2
+    const [min, max] = sala
+      ? [new Vector3(sala.x - r, 0, sala.z - r), new Vector3(sala.x + r, 2, sala.z + r)]
+      : [new Vector3(0, 0, -7.8), new Vector3(planta.largura, 1.8, 7.8)]
+    const azimute = !sala ? 0.3 : sala.fileira === 'norte' ? 0.5 : Math.PI - 0.5
+    const largo = size.width > 720 // nas telas largas, o painel cobre a esquerda
+    const e = enquadrar(min, max, azimute, sala ? 0.8 : 0.82, fov, { largura: size.width, altura: size.height, livreEsq: largo ? 256 : 0, margem: sala ? 40 : 28 })
+    c.maxDistance = Math.max(e.dist * 1.6, 60)
+    const voar = !primeira.current && !semAnimacao()
+    primeira.current = false
+    const p = e.dir.clone().multiplyScalar(e.dist).add(e.alvo)
+    void c.normalizeRotations().setLookAt(p.x, p.y, p.z, e.alvo.x, e.alvo.y, e.alvo.z, voar)
+    void c.setFocalOffset(e.ox, -e.oy, 0, voar)
+    invalidate()
+  }, [sala, planta, camera, size.width, size.height, invalidate])
+  return <CameraControls ref={ref} makeDefault minDistance={4} minPolarAngle={0.15} maxPolarAngle={1.25} smoothTime={0.45} dollyToCursor />
+}
+
+function Contorno({ x, z }: { x: number; z: number }) {
+  const m = SALA / 2 - 0.09
+  return ([[0, -m, SALA - 0.1, 0.07], [0, m, SALA - 0.1, 0.07], [-m, 0, 0.07, SALA - 0.1], [m, 0, 0.07, SALA - 0.1]] as const).map(([dx, dz, w, d], i) => (
+    <mesh key={i} position={[x + dx, 0.03, z + dz]} raycast={() => null}><boxGeometry args={[w, 0.05, d]} /><meshBasicMaterial color="#b9fc01" toneMapped={false} /></mesh>
+  ))
+}
+
+/** A sombra só é refeita quando algo na cena muda, não a cada giro da câmera. */
+function SombraFixa({ quando }: { quando: unknown }) {
+  const { gl, invalidate, scene } = useThree()
+  const pecas = useRef(-1)
+  useEffect(() => { gl.shadowMap.autoUpdate = false }, [gl])
+  useEffect(() => { gl.shadowMap.needsUpdate = true; invalidate() }, [gl, quando, invalidate])
+  useFrame(() => {
+    let n = 0
+    scene.traverse((o) => { if ((o as InstancedMesh).isInstancedMesh) n++ })
+    if (n !== pecas.current) { pecas.current = n; gl.shadowMap.needsUpdate = true }
+  })
+  return null
+}
+
+function Mundo({ planta, aberta, abrir }: Props) {
+  const abertos = useLadosAbertos()
+  const sala = planta.salas.find((s) => s.sala.id === aberta)
+  const { chao, norte, sul } = useMemo(() => {
+    const de = (f?: 'norte' | 'sul') => planta.salas.filter((s) => !f || s.fileira === f).flatMap((s) => s.moveis).filter((m) => m.parede === !!f)
+    return { chao: de(), norte: de('norte'), sul: de('sul') }
+  }, [planta])
+  const meio = planta.largura / 2
+  const luz = useMemo(() => new Vector3(meio + 14, 26, 12), [meio])
+  return (
+    <>
+      <Camera planta={planta} sala={sala} />
+      <hemisphereLight args={['#eaf4ff', '#7a6048', 1.5]} />
+      <directionalLight position={luz} intensity={2.6} color="#ffe9cc" castShadow shadow-mapSize={[4096, 4096]} shadow-bias={-0.0004} shadow-normalBias={0.03}
+        shadow-camera-left={-meio - 4} shadow-camera-right={meio + 4} shadow-camera-top={18} shadow-camera-bottom={-18} shadow-camera-far={70}
+        ref={(l) => { if (l) { l.target.position.set(meio, 0, 0); l.target.updateMatrixWorld() } }} />
+      <SombraFixa quando={abertos} />
+      <Predio planta={planta} abertos={abertos} naParede={{ norte: <Pecas moveis={norte} />, sul: <Pecas moveis={sul} /> }} />
+      <Pecas moveis={chao} />
+      {planta.salas.map((s) => (
+        <group key={s.sala.id}>
+          <mesh position={[s.x, 0.5, s.z]} visible={false}
+            onClick={(e) => { e.stopPropagation(); if (e.delta < 5) abrir(s.sala.id) }}
+            onPointerOver={() => { document.body.style.cursor = 'pointer' }} onPointerOut={() => { document.body.style.cursor = '' }}>
+            <boxGeometry args={[SALA, 1, SALA]} /><meshBasicMaterial />
+          </mesh>
+        </group>
+      ))}
+      {sala && <Contorno x={sala.x} z={sala.z} />}
+    </>
+  )
+}
+
+export function Cena(props: Props) {
+  const camada = useRef<HTMLDivElement>(null)
+  // o Canvas pode perder a primeira medida da tela e ficar preto; medir de novo resolve
+  useEffect(() => {
+    const t = setTimeout(() => dispatchEvent(new Event('resize')), 0)
+    return () => clearTimeout(t)
+  }, [])
+  const lista = useMemo(() => etiquetasDe(props.planta, props.aberta), [props.planta, props.aberta])
+  return (
+    <div className="palco">
+      <Canvas frameloop="demand" shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 28, near: 0.5, far: 400 }}>
+        <color attach="background" args={['#080c11']} />
+        <Mundo {...props} />
+        <Projetor camada={camada} lista={lista} />
+      </Canvas>
+      <Etiquetas lista={lista} camada={camada} />
+    </div>
+  )
+}

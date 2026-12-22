@@ -1,0 +1,50 @@
+:root {
+  --fundo: #080c11; --painel: rgb(16 24 32 / 0.86); --linha: #22303d; --texto: #e8eef3; --fraco: #93a3b1;
+  --azul: #38a9e1; --foco: #b9fc01;
+  font-family: 'Archivo Variable', system-ui, sans-serif; color: var(--texto); background: var(--fundo); color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+body { overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+.palco { position: fixed; inset: 0; }
+.sem-3d { display: grid; place-items: center; height: 100%; padding: 2rem; text-align: center; }
+.topo { position: fixed; top: 14px; left: 20px; width: 236px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; pointer-events: none; }
+.topo h1 { font-size: 0.98rem; font-weight: 600; letter-spacing: -0.01em; }
+.topo span { color: var(--azul); }
+.lista {
+  position: fixed; top: 72px; left: 20px; width: 236px; max-height: calc(100vh - 92px); overflow-y: auto;
+  padding: 14px 10px 10px; background: var(--painel); border: 1px solid var(--linha); border-radius: 12px;
+}
+.lista h2 { font-size: 0.75rem; font-weight: 500; color: var(--fraco); padding: 0 8px 6px; }
+.lista section + section { margin-top: 14px; }
+.lista ul { list-style: none; padding: 0; }
+.lista li button { display: grid; grid-template-columns: 10px 1fr; column-gap: 10px; align-items: center; width: 100%; padding: 5px 8px; border-radius: 7px; }
+.lista li button:hover { background: rgb(255 255 255 / 0.05); }
+.lista li button[aria-pressed='true'] { background: rgb(185 252 1 / 0.1); box-shadow: inset 0 0 0 1px var(--foco); }
+.lista i { width: 10px; height: 10px; border-radius: 3px; }
+.lista b { font-size: 0.86rem; font-weight: 550; }
+.lista small { grid-column: 2; font-size: 0.72rem; color: var(--fraco); }
+.ver-tudo { width: 100%; margin-top: 12px; padding: 8px; border-top: 1px solid var(--linha); font-size: 0.82rem; }
+.ver-tudo:disabled { color: var(--fraco); opacity: 0.6; cursor: default; }
+kbd { float: right; font: inherit; font-size: 0.7rem; color: var(--fraco); border: 1px solid var(--linha); border-radius: 4px; padding: 0 5px; }
+.cartao {
+  position: fixed; right: 20px; bottom: 20px; width: 300px; padding: 18px 20px; background: var(--painel);
+  border: 1px solid var(--linha); border-top: 3px solid var(--cor); border-radius: 0 0 12px 12px;
+}
+.cartao h2 { font-size: 1.1rem; font-weight: 650; margin-bottom: 6px; padding-right: 24px; }
+.cartao p { font-size: 0.86rem; line-height: 1.45; color: #c3ced7; }
+.cartao ol { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cartao li { font-size: 0.78rem; padding: 3px 9px; border: 1px solid var(--linha); border-radius: 6px; }
+.cartao .qa { color: var(--texto); font-weight: 550; }
+.cartao .vazio { color: var(--fraco); margin-top: 4px; }
+.fechar { position: absolute; top: 10px; right: 12px; width: 28px; height: 28px; font-size: 1.2rem; text-align: center; color: var(--fraco); }
+.etiquetas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.etiqueta {
+  visibility: hidden; position: absolute; top: 0; left: 0; will-change: transform;
+  white-space: nowrap; font-size: 12px; font-weight: 600; padding: 3px 9px 3px 7px; border-radius: 6px; user-select: none;
+  background: rgb(8 12 17 / 0.82); border-left: 4px solid var(--cor); pointer-events: none;
+}
+.etiqueta.posto { font-weight: 500; font-size: 11px; border-left-width: 0; border-bottom: 2px solid var(--cor); padding: 2px 7px; }
+.etiqueta.vaga { color: var(--fraco); font-weight: 500; }
+@media (max-width: 720px) { .lista { display: none; } .cartao { left: 12px; right: 12px; bottom: 12px; width: auto; } }
