@@ -1,61 +1,131 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react'
-import type { Group, SkinnedMesh } from 'three'
+import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Group, Mesh, SkinnedMesh } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
+import type { Mapa } from '../planta/caminho'
+import type { Ponto } from '../planta/planta'
+import type { Destino } from '../vida/joao'
 import type { Colocada } from '../vida/lugares'
+import { onde } from '../vida/onde'
+import type { Pose } from '../vida/tipos'
+import { JOAO } from '../vida/useJoao'
 import { aproximar, lerCorpo, posar } from './poses'
 
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const QUADRO = 1000 / 30
+const PASSO = 1.35 // metros por segundo
+const PERTO = 1.1 // até aqui é só levantar ou sentar, sem caminhar
+const ALTURA: Partial<Record<Pose, number>> = { waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55 }
 
-/** Enquanto alguém se mexe, no máximo 30 quadros por segundo. Com todos parados ou a aba escondida, nenhum. */
+/** Quem está andando ou mudando de pose. Enquanto houver alguém aqui, a tela redesenha. */
+const mexendo = new Set<string>()
+
+/** No máximo 30 quadros por segundo, e nenhum com todos parados ou a aba escondida. */
 function Ritmo({ ativo }: { ativo: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
-    if (!ativo || semAnimacao()) return
-    const t = setInterval(() => { if (!document.hidden) invalidate() }, QUADRO)
+    if (semAnimacao()) return
+    const t = setInterval(() => { if ((ativo || mexendo.size) && !document.hidden) invalidate() }, QUADRO)
     return () => clearInterval(t)
   }, [ativo, invalidate])
   return null
 }
 
-function Personagem({ p }: { p: Colocada }) {
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${p.agent}.glb`, false, false)
+type Corpo = {
+  id: string; arquivo: string; pos: Ponto; giro: number; pose: Pose; tampo?: number; alcance?: number
+  /** De onde aparece; sem isso, já surge no lugar. */
+  vemDe?: Ponto | undefined
+  chegou?: (() => void) | undefined
+  /** Muda quando há uma ordem nova, mesmo que seja para o mesmo lugar. */
+  ordem?: unknown
+}
+
+const giroAte = (de: number, ate: number) => Math.atan2(Math.sin(ate - de), Math.cos(ate - de))
+
+function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb`, false, false)
   const { gl, invalidate } = useThree()
-  const grupo = useRef<Group>(null)
+  const grupo = useRef<Group>(null), mancha = useRef<Mesh>(null)
   const feito = useMemo(() => {
-    const boneco = clone(scene)
+    const boneco = clone(scene), malhas: SkinnedMesh[] = []
     boneco.traverse((o) => {
       const m = o as SkinnedMesh
-      if (m.isSkinnedMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {} }
+      if (m.isSkinnedMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {}; malhas.push(m) }
     })
-    return { boneco, corpo: lerCorpo(boneco) }
-  }, [scene])
+    return { boneco, malhas, corpo: lerCorpo(boneco, c.arquivo === JOAO) }
+  }, [scene, c.arquivo])
   // cada um começa num ponto diferente, para ninguém digitar igual
-  const fase = useMemo(() => [...p.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 10, [p.id])
-  const estado = useRef({ chegou: false, sombra: true })
+  const fase = useMemo(() => [...c.id].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7) / 10, [c.id])
+  const e = useRef({ nasceu: false, rota: null as Ponto[] | null, nova: false, andado: 0, t: 0, avisar: false }).current
 
-  useLayoutEffect(() => { estado.current.sombra = true; invalidate() }, [p.status, p.pos[0], p.pos[1], invalidate])
-  useFrame(({ clock }, delta) => {
-    const g = grupo.current!, e = estado.current, parado = semAnimacao()
-    const k = !e.chegou || parado ? 1 : 1 - Math.exp(-Math.min(delta, 0.1) * 7)
-    g.position.x += (p.pos[0] - g.position.x) * k
-    g.position.z += (p.pos[1] - g.position.z) * k
-    const volta = Math.atan2(Math.sin(p.giro - g.rotation.y), Math.cos(p.giro - g.rotation.y))
-    g.rotation.y += volta * k
-    e.chegou = true
-    // quem está sem tarefa não gasta quadro: a pose fica parada
-    const t = parado ? 0.4 : p.status === 'idle' ? fase : clock.elapsedTime + fase
-    const falta = aproximar(feito.corpo, posar(feito.corpo, p.status, t, p), k)
-    const longe = Math.abs(p.pos[0] - g.position.x) + Math.abs(p.pos[1] - g.position.z) + Math.abs(volta) * (1 - k)
-    if (e.sombra) {
-      gl.shadowMap.needsUpdate = true
-      if (longe > 0.01 || (p.status === 'idle' && falta > 0.01)) invalidate()
-      else if (falta < 0.2) e.sombra = false
+  // destino novo: perto, só muda de posição; longe, vai andando
+  useLayoutEffect(() => {
+    const g = grupo.current!
+    e.avisar = true
+    if (!e.nasceu) {
+      const [x, z] = c.vemDe ?? c.pos
+      g.position.set(x, 0, z); g.rotation.y = c.giro
     }
+    const aqui: Ponto = [g.position.x, g.position.z]
+    e.rota = !semAnimacao() && Math.hypot(c.pos[0] - aqui[0], c.pos[1] - aqui[1]) > PERTO ? mapa.rota(aqui, c.pos).slice(1) : null
+    e.nova = true
+    mexendo.add(c.id); invalidate()
+  }, [c.pos[0], c.pos[1], c.giro, c.pose, c.ordem, c.id, mapa, e, invalidate])
+  useEffect(() => () => { mexendo.delete(c.id); onde.delete(c.id) }, [c.id])
+
+  useFrame((_, delta) => {
+    const g = grupo.current!, parado = semAnimacao(), dt = Math.min(delta, 0.1)
+    e.t += dt
+    // a aba ficou escondida no meio do caminho: já chegou
+    if (e.rota && !e.nova && delta > 2) { const f = e.rota.at(-1)!; g.position.set(f[0], 0, f[1]); e.rota = null }
+    let resta = e.nova ? 0 : PASSO * dt
+    e.nova = false
+    const [dx, dz] = e.rota?.[0] ? [e.rota[0][0] - g.position.x, e.rota[0][1] - g.position.z] : [0, 0]
+    if (e.rota && Math.hypot(dx, dz) > 0.01) {
+      const vira = giroAte(g.rotation.y, Math.atan2(dx, dz))
+      g.rotation.y += vira * (1 - Math.exp(-dt * 9))
+      if (Math.abs(vira) > 1.2) resta *= 0.25 // vira antes de seguir
+    }
+    while (e.rota && resta > 0) {
+      const p = e.rota[0]
+      if (!p) { e.rota = null; break }
+      const d = Math.hypot(p[0] - g.position.x, p[1] - g.position.z), a = Math.min(d, resta)
+      if (d > 1e-4) { g.position.x += ((p[0] - g.position.x) / d) * a; g.position.z += ((p[1] - g.position.z) / d) * a }
+      e.andado += a; resta -= a
+      if (d - a < 1e-3) e.rota.shift()
+      if (!e.rota.length) e.rota = null
+    }
+    const anda = !!e.rota, k = !e.nasceu || parado ? 1 : 1 - Math.exp(-dt * (anda ? 14 : 7))
+    let longe = 0
+    if (!anda) {
+      const vira = giroAte(g.rotation.y, c.giro)
+      g.position.x += (c.pos[0] - g.position.x) * k; g.position.z += (c.pos[1] - g.position.z) * k; g.rotation.y += vira * k
+      longe = Math.abs(c.pos[0] - g.position.x) + Math.abs(c.pos[1] - g.position.z) + Math.abs(vira) * (1 - k)
+    }
+    e.nasceu = true
+    const pose = anda ? 'andando' : c.pose
+    const falta = aproximar(feito.corpo, posar(feito.corpo, pose, parado ? 0.4 : fase + e.t, { tampo: c.tampo ?? 0.75, alcance: c.alcance ?? 0.6 }, e.andado), k)
+    onde.set(c.id, [g.position.x, anda ? 2 : ALTURA[pose] ?? 1.98, g.position.z])
+
+    // andando, a sombra é uma mancha no chão: refazer a do prédio a cada passo sairia caro
+    const sombra = feito.malhas[0]?.castShadow
+    if (anda === sombra) { feito.malhas.forEach((m) => { m.castShadow = !anda }); gl.shadowMap.needsUpdate = true }
+    mancha.current!.visible = anda
+    if (!anda && mexendo.has(c.id)) {
+      gl.shadowMap.needsUpdate = true
+      if (longe < 0.01 && falta < 0.25) mexendo.delete(c.id)
+    }
+    if (!anda && longe < 0.05 && e.avisar) { e.avisar = false; c.chegou?.() }
   }, -1)
-  return <group ref={grupo}><primitive object={feito.boneco} /></group>
+  return (
+    <group ref={grupo}>
+      <primitive object={feito.boneco} />
+      <mesh ref={mancha} rotation-x={-Math.PI / 2} position-y={0.015} visible={false} raycast={() => null}>
+        <circleGeometry args={[0.3, 20]} /><meshBasicMaterial color="#20160c" transparent opacity={0.28} depthWrite={false} />
+      </mesh>
+    </group>
+  )
 }
 
 /** Personagem que não carrega some, sem derrubar o escritório. */
@@ -66,13 +136,31 @@ class Reserva extends Component<{ children: ReactNode }, { falhou: boolean }> {
   override render() { return this.state.falhou ? null : this.props.children }
 }
 
-export function Pessoas({ gente }: { gente: Colocada[] }) {
-  const { gl, invalidate } = useThree()
-  useEffect(() => { gl.shadowMap.needsUpdate = true; invalidate() }, [gente.length, gl, invalidate])
+type Props = { gente: Colocada[]; mapa: Mapa; porta: Ponto; joao: { destino: Destino; chegou: () => void } }
+
+export function Pessoas({ gente, mapa, porta, joao }: Props) {
+  // quem fecha a sessão ainda anda até o elevador antes de sumir
+  const [saindo, setSaindo] = useState<Colocada[]>([])
+  const antes = useRef<Colocada[]>([])
+  // quem já estava quando a tela abriu surge no lugar; quem vem depois entra pelo elevador
+  const daCasa = useRef<Set<string> | null>(null)
+  if (!daCasa.current && gente.length) daCasa.current = new Set(gente.map((p) => p.id))
+  useLayoutEffect(() => {
+    const aqui = new Set(gente.map((p) => p.id))
+    const foram = antes.current.filter((p) => !aqui.has(p.id))
+    setSaindo((s) => [...s.filter((p) => !aqui.has(p.id)), ...foram])
+    antes.current = gente
+  }, [gente])
+
+  const corpos: Corpo[] = [
+    ...gente.map((p): Corpo => ({ id: p.id, arquivo: p.agent, pos: p.pos, giro: p.giro, pose: p.pose, tampo: p.tampo, alcance: p.alcance, vemDe: daCasa.current?.has(p.id) ? undefined : porta })),
+    ...saindo.map((p): Corpo => ({ id: p.id, arquivo: p.agent, pos: porta, giro: Math.PI, pose: 'idle', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
+    { id: JOAO, arquivo: JOAO, ...joao.destino, ordem: joao.destino, chegou: joao.chegou },
+  ]
   return (
     <>
       <Ritmo ativo={gente.some((p) => p.status !== 'idle')} />
-      {gente.map((p) => <Reserva key={p.id}><Suspense fallback={null}><Personagem p={p} /></Suspense></Reserva>)}
+      {corpos.map((c) => <Reserva key={c.id}><Suspense fallback={null}><Personagem c={c} mapa={mapa} /></Suspense></Reserva>)}
     </>
   )
 }

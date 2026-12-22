@@ -59,6 +59,8 @@ Também da Polyfork, CC BY 4.0. **Arquivos modificados:** as roupas e o corpo vi
 maleta saíram. As poses são feitas por código.
 
 ${Object.entries(pessoas).map(([nome, p]) => `- \`${nome}.glb\`: ${p.credito}`).join('\n')}
+
+\`joao.glb\` é da FlowAI Scale, modelado por código em \`scripts/joao.mjs\`. Não é da Polyfork e não está liberado para uso de terceiros.
 `)
 const conta = {}
 for (const p of prontas) conta[p.como] = (conta[p.como] ?? 0) + 1

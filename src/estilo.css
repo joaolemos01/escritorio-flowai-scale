@@ -54,6 +54,9 @@ kbd { float: right; font: inherit; font-size: 0.7rem; color: var(--fraco); borde
 .topo { flex-wrap: wrap; }
 .ligacao { flex-basis: 100%; margin: 0; white-space: nowrap; font-size: 0.72rem; color: var(--fraco); }
 .ligacao.ligada::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #b9fc01; }
+.chamado { flex-basis: 100%; margin-top: 4px; padding: 7px 10px; border: 0; border-radius: 8px; background: #b9fc01; color: #080c11; font: 650 0.8rem/1.2 inherit; font-family: inherit; text-align: left; cursor: pointer; pointer-events: auto; }
+.lista small.ativo { color: var(--texto); }
+.lista small.espera { color: #b9fc01; font-weight: 600; }
 .gente { list-style: none; margin: 10px 0 0; padding: 0; font-size: 0.82rem; color: var(--fraco); }
 .gente li { padding: 3px 0; }
 .gente b { color: var(--texto); font-weight: 600; }
@@ -70,7 +73,7 @@ kbd { float: right; font: inherit; font-size: 0.7rem; color: var(--fraco); borde
   background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; pointer-events: none;
 }
 
-@media (min-width: 721px) and (min-height: 481px) { .topo:has(.ligacao) { row-gap: 2px; } .topo:has(.ligacao) ~ .lista { top: 92px; max-height: calc(100vh - 112px); } }
+@media (min-width: 721px) and (min-height: 481px) { .topo:has(.ligacao) { row-gap: 2px; } .topo:has(.ligacao) ~ .lista { top: 88px; max-height: calc(100vh - 108px); } .topo:has(.chamado) ~ .lista { top: 128px; max-height: calc(100vh - 148px); } }
 
 /* Celular, em pé ou deitado: a lista vira uma faixa de botões embaixo. */
 @media (max-width: 720px), (max-height: 480px) {

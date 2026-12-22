@@ -18,16 +18,18 @@ export function lerGente(dados: string): Pessoa[] {
 
 /** Escuta a ponte e tenta de novo sozinho. Devolve como desligar. */
 export function ouvirPonte(mudou: (gente: Pessoa[]) => void, ligada: (sim: boolean) => void) {
-  let fonte: EventSource, espera: ReturnType<typeof setTimeout>
+  let fonte: EventSource, espera: ReturnType<typeof setTimeout>, sumir: ReturnType<typeof setTimeout> | undefined
   const ligar = () => {
     fonte = new EventSource(ENDERECO)
-    fonte.onopen = () => ligada(true)
+    fonte.onopen = () => { clearTimeout(sumir); sumir = undefined; ligada(true) }
     fonte.onmessage = (e: MessageEvent<string>) => mudou(lerGente(e.data))
     fonte.onerror = () => {
-      ligada(false); mudou([])
+      ligada(false)
+      // uma piscada na ligação não esvazia o escritório
+      sumir ??= setTimeout(() => mudou([]), 6000)
       if (fonte.readyState === EventSource.CLOSED) espera = setTimeout(ligar, 5000)
     }
   }
   ligar()
-  return () => { clearTimeout(espera); fonte.close() }
+  return () => { clearTimeout(espera); clearTimeout(sumir); fonte.close() }
 }

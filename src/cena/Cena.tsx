@@ -2,7 +2,10 @@ import { CameraControls } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
+import { criarMapa } from '../planta/caminho'
+import { entrada, type Parada } from '../planta/pontos'
 import type { Colocada } from '../vida/lugares'
+import { useJoao } from '../vida/useJoao'
 import { SALA, type Planta, type SalaPosta } from '../planta/planta'
 import { telaCompacta } from '../interface/tela'
 import { Detalhes } from './Detalhes'
@@ -13,7 +16,7 @@ import { Pecas } from './Pecas'
 import { Pessoas } from './Pessoas'
 import { Predio, useLadosAbertos } from './Predio'
 
-type Props = { planta: Planta; gente: Colocada[]; aberta: string | null; abrir: (id: string | null) => void }
+type Props = { planta: Planta; gente: Colocada[]; livres: Parada[]; aberta: string | null; abrir: (id: string | null) => void }
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function Camera({ planta, sala }: { planta: Planta; sala: SalaPosta | undefined }) {
@@ -68,7 +71,7 @@ function SombraFixa({ quando }: { quando: unknown }) {
   return null
 }
 
-function Mundo({ planta, gente, aberta, abrir }: Props) {
+function Mundo({ planta, gente, aberta, abrir, mapa, joao }: Props & { mapa: ReturnType<typeof criarMapa>; joao: ReturnType<typeof useJoao> }) {
   const abertos = useLadosAbertos()
   const sala = planta.salas.find((s) => s.sala.id === aberta)
   const { chao, norte, sul } = useMemo(() => {
@@ -77,6 +80,7 @@ function Mundo({ planta, gente, aberta, abrir }: Props) {
   }, [planta])
   const recepcao = planta.salas.find((s) => s.sala.id === 'recepcao')
   const meio = planta.largura / 2
+  const porta = useMemo(() => entrada(planta), [planta])
   const [sombra] = useState((): [number, number] => (telaCompacta(innerWidth, innerHeight) ? [2048, 2048] : [4096, 4096]))
   const luz = useMemo(() => new Vector3(meio + 14, 26, 12), [meio])
   return (
@@ -89,7 +93,7 @@ function Mundo({ planta, gente, aberta, abrir }: Props) {
       <SombraFixa quando={abertos} />
       <Predio planta={planta} abertos={abertos} naParede={{ norte: <><Pecas moveis={norte} /><Detalhes salas={planta.salas} /></>, sul: <><Pecas moveis={sul} />{recepcao && <Marca em={[recepcao.x - 0.7, 1.55, recepcao.z + 2.9]} giro={Math.PI} />}</> }} />
       <Pecas moveis={chao} />
-      <Pessoas gente={gente} />
+      <Pessoas gente={gente} mapa={mapa} porta={porta} joao={joao} />
       {planta.salas.map((s) => (
         <group key={s.sala.id}>
           <mesh position={[s.x, 0.5, s.z]} visible={false}
@@ -111,12 +115,15 @@ export function Cena(props: Props) {
     const t = setTimeout(() => dispatchEvent(new Event('resize')), 0)
     return () => clearTimeout(t)
   }, [])
-  const lista = useMemo(() => etiquetasDe(props.planta, props.aberta, props.gente), [props.planta, props.aberta, props.gente])
+  const mapa = useMemo(() => criarMapa(props.planta), [props.planta])
+  const joao = useJoao(props.planta, props.gente, props.livres, mapa)
+  const fala = joao.destino.fala
+  const lista = useMemo(() => etiquetasDe(props.planta, props.aberta, props.gente, fala), [props.planta, props.aberta, props.gente, fala])
   return (
     <div className="palco">
       <Canvas frameloop="demand" shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 28, near: 0.5, far: 400 }}>
         <color attach="background" args={['#080c11']} />
-        <Mundo {...props} />
+        <Mundo {...props} mapa={mapa} joao={joao} />
         <Projetor camada={camada} lista={lista} />
       </Canvas>
       <Etiquetas lista={lista} camada={camada} />

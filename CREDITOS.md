@@ -85,3 +85,5 @@ maleta saíram. As poses são feitas por código.
 - `pessoa-5.glb`: Shift supervisor by Polyfork (https://polyfork.dev/asset/shift-supervisor-base), CC BY 4.0
 - `pessoa-6.glb`: Office worker in a light suit by Polyfork (https://polyfork.dev/asset/office-worker-in-a-light-suit-base), CC BY 4.0
 - `robo.glb`: Service Robot by Polyfork (https://polyfork.dev/asset/service-robot-93f82e), CC BY 4.0
+
+`joao.glb` é da FlowAI Scale, modelado por código em `scripts/joao.mjs`. Não é da Polyfork e não está liberado para uso de terceiros.

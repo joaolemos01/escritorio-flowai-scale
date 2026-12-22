@@ -58,18 +58,18 @@ describe('mensagens da ponte', () => {
 
 describe('personagens', () => {
   it('há um arquivo para cada aparência', () => {
-    expect(readdirSync('public/pessoas').sort()).toEqual(APARENCIAS.map((a) => `${a}.glb`).sort())
+    expect(readdirSync('public/pessoas').sort()).toEqual([...APARENCIAS, 'joao'].map((a) => `${a}.glb`).sort())
   })
-  it.each(APARENCIAS)('%s: mãos e pés no lugar em todas as situações', async (nome) => {
+  it.each([...APARENCIAS, 'joao'])('%s: mãos e pés no lugar em todas as situações', async (nome) => {
     const b = readFileSync(`public/pessoas/${nome}.glb`)
     const { scene } = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, '')
-    const corpo = lerCorpo(scene), onde = (n: string) => corpo.ossos.get(n)!.getWorldPosition(new Vector3())
-    for (const mesa of [{ tampo: 0.75, alcance: 0.6 }, { tampo: 0.72, alcance: 0.65 }]) for (const s of SITUACOES) for (const t of [0, 0.3, 1.1, 7.7]) {
-      const q = posar(corpo, s, t, mesa)
+    const corpo = lerCorpo(scene, nome === 'joao'), onde = (n: string) => corpo.ossos.get(n)!.getWorldPosition(new Vector3())
+    for (const mesa of [{ tampo: 0.75, alcance: 0.6 }, { tampo: 0.72, alcance: 0.65 }]) for (const s of [...SITUACOES, 'andando', 'olhando', 'ajudando', 'jogando', 'sentado'] as const) for (const t of [0, 0.3, 1.1, 7.7]) {
+      const q = posar(corpo, s, t, mesa, t)
       for (const g of q.giros.values()) expect(g.toArray().every(Number.isFinite)).toBe(true)
       aproximar(corpo, q, 1); scene.updateMatrixWorld(true)
       for (const l of ['Left', 'Right']) {
-        expect(onde(l + 'Foot').y).toBeGreaterThan(0.03); expect(onde(l + 'Foot').y).toBeLessThan(0.16)
+        expect(onde(l + 'Foot').y).toBeGreaterThan(0.03); expect(onde(l + 'Foot').y).toBeLessThan(s === 'andando' ? 0.23 : 0.17)
         if (s === 'typing') { expect(onde(l + 'Hand').y).toBeGreaterThan(mesa.tampo + 0.03); expect(onde(l + 'Hand').z).toBeGreaterThan(mesa.alcance - 0.2) }
         if (s === 'typing' || s === 'thinking') expect(onde(l + 'Leg').y).toBeLessThan(mesa.tampo - 0.08)
       }

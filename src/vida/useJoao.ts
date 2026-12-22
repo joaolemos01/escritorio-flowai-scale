@@ -1,0 +1,44 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Mapa } from '../planta/caminho'
+import type { Planta } from '../planta/planta'
+import type { Parada } from '../planta/pontos'
+import { decidir, naSala, type Destino } from './joao'
+import type { Colocada } from './lugares'
+
+export const JOAO = 'joao'
+
+/** O personagem do João: chega num lugar, fica um pouco, escolhe o próximo. */
+export function useJoao(planta: Planta, gente: Colocada[], livres: Parada[], mapa: Mapa) {
+  const agora = useRef(gente)
+  agora.current = gente
+  const inicio = useMemo((): Destino => {
+    const s = planta.salas.find((x) => x.sala.id === 'recepcao') ?? planta.salas[0]!
+    return { alvo: s.sala.id, pos: mapa.perto(s.porta), giro: s.fileira === 'norte' ? 0 : Math.PI, pose: 'idle', fala: 'Dando uma volta', dura: 2 }
+  }, [planta, mapa])
+  const [destino, setDestino] = useState(inicio)
+  const relogio = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  const seguir = useCallback(() => {
+    setDestino((d) => decidir({ gente: agora.current, planta, livres, mapa, ultimo: d.alvo }))
+  }, [planta, livres, mapa])
+  const chegou = useCallback(() => {
+    clearTimeout(relogio.current)
+    relogio.current = setTimeout(seguir, destino.dura * 1000)
+  }, [destino, seguir])
+  useEffect(() => () => clearTimeout(relogio.current), [])
+
+  // alguém passou a esperar por ele, ou foi para os jogos: ele larga o passeio e vai
+  const chamados = gente.filter((p) => p.status === 'waiting').length, jogando = naSala(gente, 'jogos').length
+  const antes = useRef({ chamados: 0, jogando: 0 })
+  useEffect(() => {
+    const a = antes.current
+    antes.current = { chamados, jogando }
+    const atendendo = destino.fala === 'Atendendo'
+    if ((chamados > a.chamados && !atendendo) || (jogando > a.jogando && !chamados && destino.alvo !== 'jogos')) {
+      clearTimeout(relogio.current)
+      relogio.current = setTimeout(seguir, 1500)
+    }
+  }, [chamados, jogando, destino, seguir])
+
+  return { destino, chegou }
+}

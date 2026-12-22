@@ -8,17 +8,28 @@ import type { Ligacao } from '../vida/useGente'
 const VOLTAR: string = import.meta.env.VITE_VOLTAR ?? ''
 const CREDITOS = 'https://github.com/joaolemos01/escritorio-flowai-scale/blob/main/CREDITOS.md'
 
+/** Resumo de uma sala: quem espera vem antes de quem trabalha. */
+export function resumo(gente: Colocada[], sala: string): { texto: string; espera: boolean } | null {
+  const aqui = gente.filter((p) => p.sala === sala && !p.boss)
+  const espera = aqui.filter((p) => p.status === 'waiting').length, faz = aqui.filter((p) => p.status !== 'idle').length
+  if (espera) return { texto: `${espera} esperando você`, espera: true }
+  if (faz) return { texto: `${faz} trabalhando`, espera: false }
+  return aqui.length ? { texto: `${aqui.length} na pausa`, espera: false } : null
+}
+
 const situacao = (s: Sala) =>
   s.situacao === 'em-obras' ? 'em obras' : s.postos.length ? `${s.postos.length} postos` : 'área comum'
 
 const LIGACAO: Partial<Record<Ligacao, string>> = { ligada: 'Ao vivo', desligada: 'Sem ligação com o Claude Code' }
 
-export function Topo({ ligacao }: { ligacao: Ligacao }) {
+export function Topo({ ligacao, gente, abrir }: { ligacao: Ligacao; gente: Colocada[]; abrir: (id: string) => void }) {
+  const espera = gente.filter((p) => p.status === 'waiting')
   return (
     <header className="topo">
       <img src={`${import.meta.env.BASE_URL}marca.svg`} alt="" width="34" height="24" />
       <h1>Escritório <span>FlowAI Scale</span></h1>
       {LIGACAO[ligacao] && <p className={`ligacao ${ligacao}`} role="status">{LIGACAO[ligacao]}</p>}
+      {espera[0] && <button type="button" className="chamado" onClick={() => abrir(espera[0]!.sala)}>{espera.length} esperando você</button>}
     </header>
   )
 }
@@ -35,7 +46,7 @@ export function Carregando() {
 
 type Navegar = { aberta: string | null; abrir: (id: string | null) => void }
 
-export function Lista({ salas, aberta, abrir }: Navegar & { salas: Sala[] }) {
+export function Lista({ salas, gente, aberta, abrir }: Navegar & { salas: Sala[]; gente: Colocada[] }) {
   const ref = useRef<HTMLElement>(null)
   useEffect(() => {
     ref.current?.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
@@ -44,12 +55,12 @@ export function Lista({ salas, aberta, abrir }: Navegar & { salas: Sala[] }) {
     <section>
       <h2>{titulo}</h2>
       <ul>
-        {salas.filter((s) => s.tipo === tipo).map((s) => (
+        {salas.filter((s) => s.tipo === tipo).map((s) => [s, resumo(gente, s.id)] as const).map(([s, r]) => (
           <li key={s.id}>
             <button type="button" aria-pressed={aberta === s.id} onClick={() => abrir(aberta === s.id ? null : s.id)}>
               <i style={{ background: s.cor }} />
               <b>{s.nome}</b>
-              <small>{situacao(s)}</small>
+              <small className={r ? (r.espera ? 'espera' : 'ativo') : undefined}>{r?.texto ?? situacao(s)}</small>
             </button>
           </li>
         ))}
