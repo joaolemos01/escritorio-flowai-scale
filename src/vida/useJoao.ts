@@ -18,10 +18,16 @@ export function useJoao(planta: Planta, gente: Colocada[], livres: Parada[], map
   const [destino, setDestino] = useState(inicio)
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  const pressa = useRef(false)
+
   const seguir = useCallback(() => {
-    setDestino((d) => decidir({ gente: agora.current, planta, livres, mapa, ultimo: d.alvo }))
+    // com pressa, vale voltar em quem ele acabou de visitar: pode ter sido essa pessoa que chamou
+    const comPressa = pressa.current
+    pressa.current = false
+    setDestino((d) => decidir({ gente: agora.current, planta, livres, mapa, ultimo: comPressa ? null : d.alvo }))
   }, [planta, livres, mapa])
   const chegou = useCallback(() => {
+    if (pressa.current) return
     clearTimeout(relogio.current)
     relogio.current = setTimeout(seguir, destino.dura * 1000)
   }, [destino, seguir])
@@ -36,6 +42,7 @@ export function useJoao(planta: Planta, gente: Colocada[], livres: Parada[], map
     const atendendo = destino.fala === 'Atendendo'
     if ((chamados > a.chamados && !atendendo) || (jogando > a.jogando && !chamados && destino.alvo !== 'jogos')) {
       clearTimeout(relogio.current)
+      pressa.current = true
       relogio.current = setTimeout(seguir, 1500)
     }
   }, [chamados, jogando, destino, seguir])

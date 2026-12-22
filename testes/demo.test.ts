@@ -1,0 +1,48 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { SALAS } from '../src/dados/salas'
+import { calcularPlanta } from '../src/planta/planta'
+import { paradas } from '../src/planta/pontos'
+import { ateMudar, cenaDaDemo, VOLTA } from '../src/vida/demo'
+import { colocar, sentar } from '../src/vida/lugares'
+
+const planta = calcularPlanta(SALAS), livres = paradas(planta)
+const semHora = (s: number, celular = false) => cenaDaDemo(s, celular).map(({ since: _, ...p }) => p)
+
+describe('demonstração', () => {
+  it.each([false, true])('todos têm lugar próprio no posto do roteiro o tempo todo (celular: %s)', (celular) => {
+    let lugar = new Map<string, string>()
+    for (let s = 0; s < VOLTA * 2; s++) {
+      const g = cenaDaDemo(s, celular)
+      lugar = sentar(g, planta, lugar, livres, s)
+      const c = colocar(g, planta, lugar, livres)
+      expect(c.length, `segundo ${s}`).toBe(g.length)
+      expect(new Set(c.map((p) => p.pos.join())).size, `segundo ${s}`).toBe(c.length)
+      for (const p of c) if (p.status !== 'idle' && !p.boss) expect(p.posto?.endereco, `${p.id} em ${s}`).toBe(`${p.project}/${p.post}`)
+    }
+  })
+  it('a volta seguinte emenda sem ninguém trocar de lugar, e o celular tem menos gente', () => {
+    expect(semHora(VOLTA)).toEqual(semHora(VOLTA - 0.01))
+    expect(semHora(VOLTA + 40)).toEqual(semHora(40))
+    expect(cenaDaDemo(60, true).length).toBeLessThan(cenaDaDemo(60).length)
+  })
+  it('conta a história: vai ao QA, volta para ajuste, é aprovado e a equipe descansa', () => {
+    const m = [20, 45, 70, 90].map((s) => cenaDaDemo(s).find((p) => p.id === 'montagem')!)
+    expect(m.map((p) => p.project)).toEqual(['qa', 'videos', 'qa', 'qa'])
+    expect(m[3]).toMatchObject({ status: 'idle', task: 'Vídeo aprovado' })
+    expect(cenaDaDemo(100).filter((p) => p.status === 'idle').length).toBeGreaterThan(2)
+    expect(ateMudar(VOLTA - 1)).toBe(1)
+  })
+  it('a versão do site não leva nada da ligação com o computador', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'escritorio-'))
+    try {
+      execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--mode', 'site', '--logLevel', 'error', '--outDir', pasta], { env: { ...process.env, NODE_ENV: 'production' } })
+      const codigo = readdirSync(join(pasta, 'assets')).filter((a) => /\.(js|css)$/.test(a)).map((a) => readFileSync(join(pasta, 'assets', a), 'utf8')).join('\n')
+      expect(codigo.includes('Demonstração')).toBe(true)
+      expect(codigo.match(/EventSource|5191|127\.0\.0\.1|\?poses/g)).toBeNull()
+    } finally { rmSync(pasta, { recursive: true, force: true }) }
+  }, 30_000)
+})

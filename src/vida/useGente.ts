@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Planta } from '../planta/planta'
 import type { Parada } from '../planta/pontos'
+import { telaCompacta } from '../interface/tela'
+import { DEMO, tocarDemo } from './demo'
 import { colocar, PAUSA, sentar, type Colocada } from './lugares'
 import { ouvirPonte } from './ponte'
 import type { Pessoa } from './tipos'
 
-/** A versão do site não procura a ponte. */
+/** A versão do site não procura a ponte: mostra a demonstração. */
 const TEM_PONTE = import.meta.env.MODE !== 'site'
 
 /** `?poses` no endereço, só no desenvolvimento: uma pessoa de cada situação para conferir o visual. */
@@ -22,11 +24,11 @@ const AMOSTRA: Pessoa[] = import.meta.env.DEV && new URLSearchParams(location.se
   { id: 'g', agent: 'robo', project: 'qa', status: 'thinking', task: 'Pensando', boss: 'e', since: 0 },
 ] : []
 
-export type Ligacao = 'sem-ponte' | 'procurando' | 'ligada' | 'desligada'
+export type Ligacao = 'sem-ponte' | 'demo' | 'procurando' | 'ligada' | 'desligada'
 
 export function useGente(planta: Planta, livres: Parada[]): { gente: Colocada[]; ligacao: Ligacao } {
   const [gente, setGente] = useState<Colocada[]>([])
-  const [ligacao, setLigacao] = useState<Ligacao>(TEM_PONTE ? 'procurando' : 'sem-ponte')
+  const [ligacao, setLigacao] = useState<Ligacao>(DEMO ? 'demo' : TEM_PONTE ? 'procurando' : 'sem-ponte')
   const lugar = useRef<Map<string, string>>(new Map())
   useEffect(() => {
     let espera: ReturnType<typeof setTimeout>
@@ -40,6 +42,10 @@ export function useGente(planta: Planta, livres: Parada[]): { gente: Colocada[];
       if (faltam.length) espera = setTimeout(() => receber(lista), Math.min(...faltam) * 1000 + 100)
     }
     if (AMOSTRA.length) { receber(AMOSTRA); setLigacao('sem-ponte'); return }
+    if (DEMO) {
+      const parar = tocarDemo(receber, telaCompacta(innerWidth, innerHeight))
+      return () => { clearTimeout(espera); parar() }
+    }
     if (!TEM_PONTE) return
     const desligar = ouvirPonte(receber, (sim) => setLigacao(sim ? 'ligada' : 'desligada'))
     return () => { clearTimeout(espera); desligar() }
