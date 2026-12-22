@@ -1,7 +1,7 @@
 import type { Sala } from '../dados/tipos'
 
 const situacao = (s: Sala) =>
-  s.situacao === 'em-obras' ? 'em obras' : s.situacao === 'sem-moveis' ? 'sem móveis ainda' : s.postos.length ? `${s.postos.length} postos` : 'área comum'
+  s.situacao === 'em-obras' ? 'em obras' : s.postos.length ? `${s.postos.length} postos` : 'área comum'
 
 export function Topo() {
   return (
@@ -48,7 +48,7 @@ export function Cartao({ sala, fechar }: { sala: Sala; fechar: () => void }) {
       <p>{sala.descricao}</p>
       {sala.postos.length > 0 && <ol>{sala.postos.map((p) => <li key={p}>{p}</li>)}</ol>}
       {sala.qa && <p className="qa">Passa pelo QA antes de sair</p>}
-      <p className="vazio">{sala.situacao === 'em-obras' ? 'Sala em obras' : sala.situacao === 'sem-moveis' ? 'Os móveis chegam na próxima etapa' : 'Nenhum agente aqui ainda'}</p>
+      <p className="vazio">{sala.situacao === 'em-obras' ? 'Sala em obras' : 'Nenhum agente aqui ainda'}</p>
     </aside>
   )
 }

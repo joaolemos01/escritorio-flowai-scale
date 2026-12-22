@@ -34,9 +34,16 @@ function validar(salas: Sala[]) {
   }
 }
 
+const OBRAS: Movel[] = [
+  { modelo: 'placa-obra', x: -1.6, z: 0 },
+  { modelo: 'cone', x: -0.65, z: 2.5 },
+  { modelo: 'cone', x: 0.65, z: 2.5 },
+]
+
 /** Ilha de mesas no meio da sala: uma fileira olha para a porta e a outra olha para o fundo. */
 function ilha(sala: Sala) {
-  const colunas = Math.ceil(sala.postos.length / 2)
+  const chefe = sala.chefe ?? false
+  const colunas = chefe ? 1 : Math.ceil(sala.postos.length / 2)
   const moveis: Movel[] = []
   const postos = sala.postos.map((nome, i) => {
     const fundo = i < colunas
@@ -44,16 +51,20 @@ function ilha(sala: Sala) {
     const x = ((fundo ? i : i - colunas) - (naFileira - 1) / 2) * 1.42
     const s = fundo ? -1 : 1 // lado em que a pessoa senta
     const giro = fundo ? 180 : 0
-    const peca = (modelo: NomeModelo, dx: number, dz: number, y = 0.75, extra = 0) =>
-      moveis.push({ modelo, x: x + dx * s, z: s * (0.36 + dz), y, giro: giro + extra })
-    peca('mesa', 0, 0, 0)
-    peca('cadeira', 0, 0.76, 0, 180 + (i % 2 ? 14 : -10))
+    const meio = !chefe ? 0.36 : fundo ? 1.35 : 0.85 // distância da mesa ao meio da sala
+    const mesa: NomeModelo = chefe && fundo ? 'mesa-gerente' : 'mesa'
+    const tampo: number = MODELOS[mesa].tamanho[1]
+    const recuo = MODELOS[mesa].tamanho[2] / 2 + 0.41
+    const peca = (modelo: NomeModelo, dx: number, dz: number, y = tampo, extra = 0) =>
+      moveis.push({ modelo, x: x + dx * s, z: s * (meio + dz), y, giro: giro + extra })
+    peca(mesa, 0, 0, 0)
+    peca('cadeira', 0, recuo, 0, 180 + (i % 2 ? 14 : -10))
     peca('monitor', 0, -0.14)
     peca('teclado', -0.04, 0.16)
     peca('mouse', 0.3, 0.17)
     if (i % 2) peca('caneca', 0.52, 0.02)
-    else peca('papeis', -0.48, 0.1, 0.75, 8)
-    return { nome, endereco: `${sala.id}/${apelido(nome)}`, x, z: s * 0.36, assento: s * 1.12, olhar: fundo ? 0 : Math.PI }
+    else peca('papeis', -0.48, 0.1, tampo, 8)
+    return { nome, endereco: `${sala.id}/${apelido(nome)}`, x, z: s * meio, assento: s * (meio + recuo), olhar: fundo ? 0 : Math.PI }
   })
   return { postos, moveis }
 }
@@ -77,7 +88,7 @@ export function calcularPlanta(salas: Sala[]): Planta {
       const x = xDe(i)
       const mundo = (px: number, pz: number): Ponto => [x + px * s, z + pz * s]
       const { postos, moveis } = ilha(sala)
-      const mobilia = sala.situacao !== 'pronta' ? [] : [...moveis, ...(sala.objetos.length ? sala.objetos : PADRAO)]
+      const mobilia = sala.situacao === 'em-obras' ? (sala.objetos.length ? sala.objetos : OBRAS) : [...moveis, ...(sala.objetos.length ? sala.objetos : PADRAO)]
       prontas.push({
         sala, x, z, fileira,
         porta: mundo(0, SALA / 2),

@@ -3,8 +3,10 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
 import { SALA, type Planta, type SalaPosta } from '../planta/planta'
+import { Detalhes } from './Detalhes'
 import { enquadrar } from './enquadrar'
 import { Etiquetas, etiquetasDe, Projetor } from './Etiquetas'
+import { Marca } from './Marca'
 import { Pecas } from './Pecas'
 import { Predio, useLadosAbertos } from './Predio'
 
@@ -65,6 +67,7 @@ function Mundo({ planta, aberta, abrir }: Props) {
     const de = (f?: 'norte' | 'sul') => planta.salas.filter((s) => !f || s.fileira === f).flatMap((s) => s.moveis).filter((m) => m.parede === !!f)
     return { chao: de(), norte: de('norte'), sul: de('sul') }
   }, [planta])
+  const recepcao = planta.salas.find((s) => s.sala.id === 'recepcao')
   const meio = planta.largura / 2
   const luz = useMemo(() => new Vector3(meio + 14, 26, 12), [meio])
   return (
@@ -75,7 +78,7 @@ function Mundo({ planta, aberta, abrir }: Props) {
         shadow-camera-left={-meio - 4} shadow-camera-right={meio + 4} shadow-camera-top={18} shadow-camera-bottom={-18} shadow-camera-far={70}
         ref={(l) => { if (l) { l.target.position.set(meio, 0, 0); l.target.updateMatrixWorld() } }} />
       <SombraFixa quando={abertos} />
-      <Predio planta={planta} abertos={abertos} naParede={{ norte: <Pecas moveis={norte} />, sul: <Pecas moveis={sul} /> }} />
+      <Predio planta={planta} abertos={abertos} naParede={{ norte: <><Pecas moveis={norte} /><Detalhes salas={planta.salas} /></>, sul: <><Pecas moveis={sul} />{recepcao && <Marca em={[recepcao.x - 0.7, 1.55, recepcao.z + 2.9]} giro={Math.PI} />}</> }} />
       <Pecas moveis={chao} />
       {planta.salas.map((s) => (
         <group key={s.sala.id}>

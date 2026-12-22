@@ -19,10 +19,12 @@ export type Sala = {
   descricao: string
   /** 'comum' fica fixa na fileira de baixo; 'projeto' entra na ponta direita. */
   tipo: 'projeto' | 'comum'
-  situacao: 'pronta' | 'em-obras' | 'sem-moveis'
+  situacao: 'pronta' | 'em-obras'
   cor: string
   /** Só segue depois de aprovado pelo QA. */
   qa?: boolean
+  /** O primeiro posto ganha mesa maior no fundo, de frente para a porta; os outros sentam de frente para ele. */
+  chefe?: boolean
   postos: string[]
   /** Peças próprias da sala; vazio usa a mobília padrão. */
   objetos: Movel[]
