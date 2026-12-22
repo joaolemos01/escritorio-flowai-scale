@@ -9,6 +9,8 @@ export type Aparencia = (typeof APARENCIAS)[number]
 export type Pessoa = {
   id: string
   agent: Aparencia
+  /** Só quem tem nome na equipe. */
+  name?: string
   project: string
   post?: string
   status: Situacao

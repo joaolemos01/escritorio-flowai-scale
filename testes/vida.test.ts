@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { aproximar, lerCorpo, posar } from '../src/cena/poses'
 import { SALAS } from '../src/dados/salas'
 import { calcularPlanta } from '../src/planta/planta'
+import { paradas } from '../src/planta/pontos'
 import { colocar, sentar } from '../src/vida/lugares'
 import { lerGente } from '../src/vida/ponte'
 import { APARENCIAS, SITUACOES, type Pessoa } from '../src/vida/tipos'
@@ -41,6 +42,10 @@ describe('lugares', () => {
     expect(a!.titulo).toBe('Equipe compartilhada')
     expect(b!.titulo).toBe('Áudio')
   })
+  it('quem tem nome aparece com ele, na mesa e na pausa', () => {
+    const g = [p('a', { name: 'Edward', post: 'cena-3d' }), p('b', { name: 'Robin', status: 'idle' })], livres = paradas(planta)
+    expect(colocar(g, planta, sentar(g, planta, new Map(), livres, 100), livres).map((x) => x.titulo)).toEqual(['Edward', 'Robin'])
+  })
   it('o ajudante fica perto de quem o chamou', () => {
     const g = [p('a'), p('r', { agent: 'robo', boss: 'a' })]
     const [a, r] = colocar(g, planta, sentar(g, planta, new Map()))
@@ -52,7 +57,7 @@ describe('mensagens da ponte', () => {
   it('ignora o que não reconhece', () => {
     expect(lerGente('nada')).toEqual([])
     expect(lerGente('{"a":1}')).toEqual([])
-    expect(lerGente(JSON.stringify([p('a'), null, p('b', { status: 'voando' as never }), p('c', { agent: '../x' as never }), p('d', { task: 'x'.repeat(200) })]))).toEqual([p('a')])
+    expect(lerGente(JSON.stringify([p('a'), null, p('b', { status: 'voando' as never }), p('c', { agent: '../x' as never }), p('d', { task: 'x'.repeat(200) }), p('e', { name: 'x'.repeat(21) })]))).toEqual([p('a')])
   })
 })
 

@@ -29,6 +29,10 @@ describe('demonstração', () => {
     expect(semHora(VOLTA + 40)).toEqual(semHora(40))
     expect(cenaDaDemo(60, true).length).toBeLessThan(cenaDaDemo(60).length)
   })
+  it('a equipe de vídeos aparece com nome', () => {
+    const nomes = new Set(Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s)).flat().map((p) => p.name).filter(Boolean))
+    expect([...nomes].sort()).toEqual(['Edward', 'Hinata', 'Robin', 'Shikamaru', 'Zenitsu'])
+  })
   it('conta a história: vai ao QA, volta para ajuste, é aprovado e a equipe descansa', () => {
     const m = [20, 45, 70, 90].map((s) => cenaDaDemo(s).find((p) => p.id === 'montagem')!)
     expect(m.map((p) => p.project)).toEqual(['qa', 'videos', 'qa', 'qa'])

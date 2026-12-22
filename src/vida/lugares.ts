@@ -58,7 +58,7 @@ export function colocar(gente: Pessoa[], planta: Planta, lugar: ReadonlyMap<stri
     const parada = livres.find((l) => l.id === onde)
     if (parada && !p.boss) {
       const cor = dono?.cor ?? '#9ca3af'
-      return [{ ...p, sala: parada.sala, cor, titulo: dono?.nome ?? 'Equipe', pos: parada.pos, giro: parada.giro, pose: parada.pose, tampo: 0.75, alcance: 0.6 }]
+      return [{ ...p, sala: parada.sala, cor, titulo: p.name ?? dono?.nome ?? 'Equipe', pos: parada.pos, giro: parada.giro, pose: parada.pose, tampo: 0.75, alcance: 0.6 }]
     }
     const s = planta.salas.find((x) => x.postos.some((q) => q.endereco === onde))
     const posto = s?.postos.find((q) => q.endereco === onde)
@@ -70,7 +70,7 @@ export function colocar(gente: Pessoa[], planta: Planta, lugar: ReadonlyMap<stri
     // sem posto certo, a etiqueta diz só o projeto; a cor é sempre a do projeto
     const noPosto = p.post !== undefined && `${p.project}/${p.post}` === posto.endereco
     return [{
-      ...p, sala: s.sala.id, cor: (dono ?? s.sala).cor, titulo: p.boss ? 'Ajudante' : noPosto ? posto.nome : (dono ?? s.sala).nome,
+      ...p, sala: s.sala.id, cor: (dono ?? s.sala).cor, titulo: p.name ? p.name : p.boss ? 'Ajudante' : noPosto ? posto.nome : (dono ?? s.sala).nome,
       posto, tampo: gerente ? 0.72 : 0.75, alcance: recuo - 0.16,
       pose: p.agent === 'robo' ? 'olhando' : p.status,
       // de pé: ao lado da cadeira, meio de frente para a porta, que é de onde a câmera olha

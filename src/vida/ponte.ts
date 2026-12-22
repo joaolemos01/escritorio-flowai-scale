@@ -7,7 +7,7 @@ const texto = (v: unknown, max: number): v is string => typeof v === 'string' &&
 const valida = (p: Partial<Pessoa> | null): p is Pessoa =>
   !!p && texto(p.id, 40) && texto(p.project, 40) && texto(p.task, 80) && Number.isFinite(p.since) &&
   APARENCIAS.includes(p.agent!) && SITUACOES.includes(p.status!) &&
-  (p.post === undefined || texto(p.post, 60)) && (p.boss === undefined || texto(p.boss, 40))
+  (p.name === undefined || texto(p.name, 20)) && (p.post === undefined || texto(p.post, 60)) && (p.boss === undefined || texto(p.boss, 40))
 
 export function lerGente(dados: string): Pessoa[] {
   try {
