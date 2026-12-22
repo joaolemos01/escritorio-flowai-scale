@@ -14,6 +14,7 @@ import { aproximar, lerCorpo, posar } from './poses'
 
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 const QUADRO = 1000 / 30
+const LENTO = 60 // milissegundos
 const PASSO = 1.35 // metros por segundo
 const PERTO = 1.1 // até aqui é só levantar ou sentar, sem caminhar
 const ALTURA: Partial<Record<Pose, number>> = { waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55 }
@@ -21,13 +22,29 @@ const ALTURA: Partial<Record<Pose, number>> = { waiting: 2.1, typing: 1.55, thin
 /** Quem está andando ou mudando de pose. Enquanto houver alguém aqui, a tela redesenha. */
 const mexendo = new Set<string>()
 
-/** No máximo 30 quadros por segundo, e nenhum com todos parados ou a aba escondida. */
+/**
+ * No máximo 30 quadros por segundo, e nenhum com todos parados ou a aba escondida.
+ * Em aparelho fraco, descansa entre um quadro e outro o tempo que o quadro levou: a página continua respondendo.
+ */
 function Ritmo({ ativo }: { ativo: boolean }) {
   const invalidate = useThree((s) => s.invalidate)
   useEffect(() => {
     if (semAnimacao()) return
-    const t = setInterval(() => { if ((ativo || mexendo.size) && !document.hidden) invalidate() }, QUADRO)
-    return () => clearInterval(t)
+    let espera: ReturnType<typeof setTimeout>, pedido = 0
+    const quadro = () => {
+      if (!(ativo || mexendo.size) || document.hidden) { espera = setTimeout(quadro, QUADRO); return }
+      const inicio = performance.now()
+      invalidate()
+      // o segundo aviso do navegador só vem depois que o quadro pedido foi desenhado
+      pedido = requestAnimationFrame(() => {
+        pedido = requestAnimationFrame(() => {
+          const levou = performance.now() - inicio
+          espera = setTimeout(quadro, levou > LENTO ? Math.min(levou, 1000) : Math.max(0, QUADRO - levou - 4))
+        })
+      })
+    }
+    quadro()
+    return () => { clearTimeout(espera); cancelAnimationFrame(pedido) }
   }, [ativo, invalidate])
   return null
 }
