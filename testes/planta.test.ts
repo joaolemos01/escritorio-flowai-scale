@@ -46,7 +46,7 @@ describe('planta', () => {
   it('funciona com 1 a 20 projetos e 1 a 6 postos', () => {
     for (let n = 1; n <= 20; n++)
       for (let k = 1; k <= 6; k++) conferir([...comuns, ...Array.from({ length: n }, (_, i) => projeto(i, k))])
-  })
+  }, 20_000) // são 120 plantas; com o computador ocupado passa dos 5 s padrão
 
   it('sala nova não move as que já existem', () => {
     let salas = [...SALAS]
