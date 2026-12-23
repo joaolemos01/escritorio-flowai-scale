@@ -197,7 +197,8 @@ export function Pessoas({ gente, mapa, porta, joao }: Props) {
 
   const corpos: Corpo[] = [
     ...gente.map((p): Corpo => ({ id: p.id, ...comCorpo(p), giro: p.giro, tampo: p.tampo, alcance: p.alcance, vemDe: daCasa.current?.has(p.id) ? undefined : porta })),
-    ...saindo.map((p): Corpo => ({ id: p.id, arquivo: corpoDe(p) ?? p.agent, pos: porta, giro: Math.PI, pose: 'idle', movimento: 'Parado', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
+    // quem volta antes de chegar ao elevador já está na lista de cima
+    ...saindo.filter((p) => !gente.some((g) => g.id === p.id)).map((p): Corpo => ({ id: p.id, arquivo: corpoDe(p) ?? p.agent, pos: porta, giro: Math.PI, pose: 'idle', movimento: 'Parado', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
     { id: JOAO, arquivo: JOAO, ...joao.destino, ordem: joao.destino, chegou: joao.chegou },
   ]
   return (
