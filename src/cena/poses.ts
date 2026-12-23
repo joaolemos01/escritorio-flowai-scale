@@ -10,12 +10,11 @@ const X = new Vector3(1, 0, 0), Y = new Vector3(0, 1, 0), Z = new Vector3(0, 0, 
 const v3 = (x: number, y: number, z: number) => new Vector3(x, y, z)
 const giro = (e: Vector3, a: number) => new Quaternion().setFromAxisAngle(e, a)
 
-export type Corpo = { ossos: Map<string, Bone>; ordem: Bone[]; descanso: Map<string, Vector3>; folga: number; queixo: Vector3 }
+export type Corpo = { ossos: Map<string, Bone>; ordem: Bone[]; descanso: Map<string, Vector3> }
 export type Quadro = { quadril: Vector3; giros: Map<string, Quaternion> }
 export type Mesa = { tampo: number; alcance: number }
 
-/** forte = corpo largo: os braços caem mais abertos e o queixo fica mais à frente. */
-export function lerCorpo(raiz: Object3D, forte = false): Corpo {
+export function lerCorpo(raiz: Object3D): Corpo {
   const ossos = new Map<string, Bone>(), descanso = new Map<string, Vector3>(), ordem: Bone[] = []
   raiz.traverse((o) => {
     if (!(o as Bone).isBone) return
@@ -24,7 +23,7 @@ export function lerCorpo(raiz: Object3D, forte = false): Corpo {
     ossos.set(osso.name, osso); ordem.push(osso)
     descanso.set(osso.name, osso.position.clone().add(pai ?? v3(0, 0, 0)))
   })
-  return { ossos, ordem, descanso, folga: forte ? 0.4 : 0.07, queixo: forte ? v3(-0.05, -0.1, 0.2) : v3(-0.045, -0.085, 0.13) }
+  return { ossos, ordem, descanso }
 }
 
 /** Calcula a pose no instante t (segundos). andado = metros percorridos, para o passo acompanhar o chão. */
@@ -66,7 +65,7 @@ export function posar(corpo: Corpo, status: Pose, t: number, mesa: Mesa, andado 
 
   // tronco e cabeça
   const respira = Math.sin(t * 1.7) * 0.008
-  const inclina = { typing: 0.2, thinking: 0.24, shell: -0.1, waiting: 0, idle: 0.01, andando: 0.05, olhando: 0.05, ajudando: 0.2, jogando: 0.12, sentado: -0.12 }[status] + respira
+  const inclina = { typing: 0.2, thinking: 0.24, shell: -0.1, waiting: 0, idle: 0.01, andando: 0.05, olhando: 0.05, jogando: 0.12, sentado: -0.12 }[status] + respira
   mundo.set('Hips', giro(X, sentado ? inclina * 0.3 : 0))
   ;['Spine', 'Spine1', 'Spine2'].forEach((n, i) => mundo.set(n, giro(X, inclina * (0.5 + i * 0.25))))
   const [cx, cy, cz] = {
@@ -77,7 +76,6 @@ export function posar(corpo: Corpo, status: Pose, t: number, mesa: Mesa, andado 
     idle: [0.03, 0.1 + Math.sin(t * 0.5) * 0.25, 0],
     andando: [0.02, Math.sin(t * 0.8) * 0.12, 0],
     olhando: [0.2 + Math.sin(t * 0.8) * 0.05, Math.sin(t * 0.55) * 0.2, -0.05],
-    ajudando: [0.12 + Math.sin(t * 2.2) * 0.06, 0.1 + Math.sin(t * 0.7) * 0.3, 0],
     jogando: [0.22, Math.sin(t * 1.4) * 0.1, Math.sin(t * 2.3) * 0.05],
     sentado: [0.02, Math.sin(t * 0.4) * 0.35, 0],
   }[status] as [number, number, number]
@@ -104,26 +102,23 @@ export function posar(corpo: Corpo, status: Pose, t: number, mesa: Mesa, andado 
       mao = v3(0.04 + s * 0.1 + Math.sin(t * 2.1 + s) * 0.012, mesa.tampo + 0.07 + bate * 0.018, mesa.alcance - 0.13)
       palma = v3(-s * 0.12, -0.12 - bate * 0.12, 1)
     } else if ((status === 'thinking' || status === 'olhando') && s < 0) {
-      mao = cabeca.clone().add(corpo.queixo); polo = v3(-0.35, -1, 0.35); palma = v3(0.25, 1, -0.1)
+      mao = cabeca.clone().add(v3(-0.045, -0.085, 0.13)); polo = v3(-0.35, -1, 0.35); palma = v3(0.25, 1, -0.1)
     } else if (status === 'thinking') {
       mao = v3(-0.02, mesa.tampo + 0.055, mesa.alcance - 0.12); polo = v3(1, -0.6, 0); palma = v3(-1, -0.05, 0.25)
     } else if (status === 'olhando') {
       // o braço esquerdo cruza na frente e apoia o outro
-      mao = v3(-0.1, ombro.y - 0.27, corpo.folga > 0.2 ? 0.3 : 0.19); polo = v3(1, -0.7, 0); palma = v3(-1, 0.1, 0.1)
-    } else if (status === 'ajudando' && s < 0) {
-      // aponta para a tela
-      mao = ombro.clone().add(v3(0.12 + Math.sin(t * 1.9) * 0.05, -0.1 + Math.sin(t * 2.7) * 0.03, 0.6)); polo = v3(-0.6, -1, 0); palma = v3(0.1, 0, 1)
+      mao = v3(-0.1, ombro.y - 0.27, 0.19); polo = v3(1, -0.7, 0); palma = v3(-1, 0.1, 0.1)
     } else if (status === 'jogando') {
       mao = v3(s * 0.15 + (s > 0 ? Math.sin(t * 5) * 0.03 : 0), 1.02 + (s < 0 ? Math.max(0, Math.sin(t * 15)) * 0.02 : 0), 0.46); palma = v3(-s * 0.15, -0.25, 1)
     } else if (status === 'andando') {
-      mao = ombro.clone().add(v3(s * corpo.folga, -1, -Math.cos(passada + (s > 0 ? 0 : Math.PI)) * 0.42)); polo = v3(s * 0.3, 0, -1); palma = v3(0, -1, 0.15)
+      mao = ombro.clone().add(v3(s * 0.07, -1, -Math.cos(passada + (s > 0 ? 0 : Math.PI)) * 0.42)); polo = v3(s * 0.3, 0, -1); palma = v3(0, -1, 0.15)
     } else if (solto) {
       mao = v3(s * 0.1, ASSENTO + 0.2, 0.3); palma = v3(-s * 0.35, -0.2, 1)
     } else if (status === 'waiting' && s < 0) {
       const aceno = Math.sin(t * 7)
       mao = ombro.clone().add(v3(-0.2 + aceno * 0.1, 0.4, 0.1)); polo = v3(-1, -0.5, 0); palma = v3(aceno * 0.35, 1, 0.05)
     } else {
-      mao = ombro.clone().add(v3(s * corpo.folga, -1, 0.06)); polo = v3(s * 0.3, 0, -1); palma = v3(0, -1, 0.12)
+      mao = ombro.clone().add(v3(s * 0.07, -1, 0.06)); polo = v3(s * 0.3, 0, -1); palma = v3(0, -1, 0.12)
     }
     alcancar(l + 'Arm', l + 'ForeArm', l + 'Hand', mao, polo)
     const lado = v3(s, 0, 0)

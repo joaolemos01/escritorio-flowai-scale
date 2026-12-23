@@ -5,11 +5,12 @@ import type { Group, Mesh, SkinnedMesh } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Mapa } from '../planta/caminho'
 import type { Ponto } from '../planta/planta'
-import type { Destino } from '../vida/joao'
+import type { Destino, Movimento } from '../vida/joao'
 import type { Colocada } from '../vida/lugares'
 import { onde } from '../vida/onde'
 import type { Pose } from '../vida/tipos'
 import { JOAO } from '../vida/useJoao'
+import { atuar, criarAtor, PASSO_CURTO } from './movimentos'
 import { aproximar, lerCorpo, posar } from './poses'
 
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -17,9 +18,9 @@ const QUADRO = 1000 / 30
 const LENTO = 60 // milissegundos
 const PASSO = 1.35 // metros por segundo
 const PERTO = 1.1 // até aqui é só levantar ou sentar, sem caminhar
-const ALTURA: Partial<Record<Pose, number>> = { waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55 }
+const ALTURA: Partial<Record<Pose | Movimento, number>> = { waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55, Sentado: 1.85, Videogame: 1.85 }
 
-/** Quem está andando ou mudando de pose. Enquanto houver alguém aqui, a tela redesenha. */
+/** Quem está andando, mudando de pose ou tocando um movimento gravado. Enquanto houver alguém aqui, a tela redesenha. */
 const mexendo = new Set<string>()
 
 /**
@@ -50,7 +51,10 @@ function Ritmo({ ativo }: { ativo: boolean }) {
 }
 
 type Corpo = {
-  id: string; arquivo: string; pos: Ponto; giro: number; pose: Pose; tampo?: number; alcance?: number
+  id: string; arquivo: string; pos: Ponto; giro: number; tampo?: number; alcance?: number
+  pose?: Pose
+  /** No lugar da pose, para quem traz os movimentos no arquivo. */
+  movimento?: Movimento
   /** De onde aparece; sem isso, já surge no lugar. */
   vemDe?: Ponto | undefined
   chegou?: (() => void) | undefined
@@ -61,7 +65,7 @@ type Corpo = {
 const giroAte = (de: number, ate: number) => Math.atan2(Math.sin(ate - de), Math.cos(ate - de))
 
 function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
-  const { scene } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb`, false, false)
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb`, false, false)
   const { gl, invalidate } = useThree()
   const grupo = useRef<Group>(null), mancha = useRef<Mesh>(null)
   const feito = useMemo(() => {
@@ -70,11 +74,11 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
       const m = o as SkinnedMesh
       if (m.isSkinnedMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {}; malhas.push(m) }
     })
-    return { boneco, malhas, corpo: lerCorpo(boneco, c.arquivo === JOAO) }
-  }, [scene, c.arquivo])
+    return { boneco, malhas, corpo: lerCorpo(boneco), ator: animations.length ? criarAtor(boneco, animations) : null }
+  }, [scene, animations])
   // cada um começa num ponto diferente, para ninguém digitar igual
   const fase = useMemo(() => [...c.id].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7) / 10, [c.id])
-  const e = useRef({ nasceu: false, rota: null as Ponto[] | null, nova: false, andado: 0, t: 0, avisar: false }).current
+  const e = useRef({ nasceu: false, rota: null as Ponto[] | null, nova: false, assentou: false, andado: 0, t: 0, avisar: false }).current
 
   // destino novo: perto, só muda de posição; longe, vai andando
   useLayoutEffect(() => {
@@ -86,7 +90,7 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
     }
     const aqui: Ponto = [g.position.x, g.position.z]
     e.rota = !semAnimacao() && Math.hypot(c.pos[0] - aqui[0], c.pos[1] - aqui[1]) > PERTO ? mapa.rota(aqui, c.pos).slice(1) : null
-    e.nova = true
+    e.nova = true; e.assentou = false
     mexendo.add(c.id); invalidate()
   }, [c.pos[0], c.pos[1], c.giro, c.pose, c.ordem, c.id, mapa, e, invalidate])
   useEffect(() => () => { mexendo.delete(c.id); onde.delete(c.id) }, [c.id])
@@ -96,7 +100,7 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
     e.t += dt
     // a aba ficou escondida no meio do caminho: já chegou
     if (e.rota && !e.nova && delta > 2) { const f = e.rota.at(-1)!; g.position.set(f[0], 0, f[1]); e.rota = null }
-    let resta = e.nova ? 0 : PASSO * dt
+    let resta = e.nova ? 0 : (feito.ator ? PASSO_CURTO : PASSO) * dt
     e.nova = false
     const [dx, dz] = e.rota?.[0] ? [e.rota[0][0] - g.position.x, e.rota[0][1] - g.position.z] : [0, 0]
     if (e.rota && Math.hypot(dx, dz) > 0.01) {
@@ -121,17 +125,22 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
       longe = Math.abs(c.pos[0] - g.position.x) + Math.abs(c.pos[1] - g.position.z) + Math.abs(vira) * (1 - k)
     }
     e.nasceu = true
-    const pose = anda ? 'andando' : c.pose
-    const falta = aproximar(feito.corpo, posar(feito.corpo, pose, parado ? 0.4 : fase + e.t, { tampo: c.tampo ?? 0.75, alcance: c.alcance ?? 0.6 }, e.andado), k)
-    onde.set(c.id, [g.position.x, anda ? 2 : ALTURA[pose] ?? 1.98, g.position.z])
+    const pose = c.pose ?? 'idle', movimento = c.movimento ?? 'Parado'
+    const falta = feito.ator ? atuar(feito.ator, anda ? 'Andando' : movimento, dt, e.andado, parado)
+      : aproximar(feito.corpo, posar(feito.corpo, anda ? 'andando' : pose, parado ? 0.4 : fase + e.t, { tampo: c.tampo ?? 0.75, alcance: c.alcance ?? 0.6 }, e.andado), k)
+    onde.set(c.id, [g.position.x, anda ? 2 : ALTURA[feito.ator ? movimento : pose] ?? 1.98, g.position.z])
 
     // andando, a sombra é uma mancha no chão: refazer a do prédio a cada passo sairia caro
     const sombra = feito.malhas[0]?.castShadow
     if (anda === sombra) { feito.malhas.forEach((m) => { m.castShadow = !anda }); gl.shadowMap.needsUpdate = true }
     mancha.current!.visible = anda
-    if (!anda && mexendo.has(c.id)) {
+    if (!anda && !e.assentou) {
       gl.shadowMap.needsUpdate = true
-      if (longe < 0.01 && falta < 0.25) mexendo.delete(c.id)
+      if (longe < 0.01 && falta < 0.25) {
+        e.assentou = true
+        // quem tem movimento gravado segue se mexendo; os outros só se houver alguém trabalhando
+        if (!feito.ator) mexendo.delete(c.id)
+      }
     }
     if (!anda && longe < 0.05 && e.avisar) { e.avisar = false; c.chegou?.() }
   }, -1)

@@ -13,7 +13,7 @@ export function useJoao(planta: Planta, gente: Colocada[], livres: Parada[], map
   agora.current = gente
   const inicio = useMemo((): Destino => {
     const s = planta.salas.find((x) => x.sala.id === 'recepcao') ?? planta.salas[0]!
-    return { alvo: s.sala.id, pos: mapa.perto(s.porta), giro: s.fileira === 'norte' ? 0 : Math.PI, pose: 'idle', fala: 'Dando uma volta', dura: 2 }
+    return { alvo: s.sala.id, pos: mapa.perto(s.porta), giro: s.fileira === 'norte' ? 0 : Math.PI, movimento: 'Parado', fala: 'Dando uma volta', dura: 2 }
   }, [planta, mapa])
   const [destino, setDestino] = useState(inicio)
   const relogio = useRef<ReturnType<typeof setTimeout>>(undefined)
