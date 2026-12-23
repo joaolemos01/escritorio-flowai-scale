@@ -32,7 +32,7 @@ describe('demonstração', () => {
   })
   it('a equipe aparece com nome', () => {
     const nomes = new Set(Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s)).flat().map((p) => p.name).filter(Boolean))
-    expect([...nomes].sort()).toEqual(['Bel', 'Edivaldo', 'Eli', 'Hinata', 'Kamaru', 'Nilda', 'Robin', 'Zenitsu'])
+    expect([...nomes].sort()).toEqual(['Bel', 'Edivaldo', 'Eli', 'Hinata', 'Kamaru', 'Nilda', 'Robin', 'Zenildo'])
   })
   it('conta a história: vai ao QA, volta para ajuste, é aprovado e a equipe descansa', () => {
     const m = [20, 45, 70, 90].map((s) => cenaDaDemo(s).find((p) => p.id === 'montagem')!)

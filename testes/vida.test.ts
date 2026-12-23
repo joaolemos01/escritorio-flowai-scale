@@ -63,7 +63,7 @@ describe('mensagens da ponte', () => {
 
 describe('personagens', () => {
   it('há um arquivo para cada aparência', () => {
-    expect(readdirSync('public/pessoas').sort()).toEqual([...APARENCIAS, 'joao', 'bel', 'kamaru', 'edivaldo', 'nilda', 'eli'].map((a) => `${a}.glb`).sort())
+    expect(readdirSync('public/pessoas').sort()).toEqual([...APARENCIAS, 'joao', 'bel', 'kamaru', 'edivaldo', 'nilda', 'eli', 'zenildo'].map((a) => `${a}.glb`).sort())
   })
   it.each(APARENCIAS)('%s: mãos e pés no lugar em todas as situações', async (nome) => {
     const b = readFileSync(`public/pessoas/${nome}.glb`)

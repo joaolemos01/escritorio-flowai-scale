@@ -25,7 +25,7 @@ const PAPEIS: Papel[] = [
     [62, 'videos/cena-3d', 'typing', 'Mexendo na cena 3D'], [98, 'videos/cena-3d', 'idle', 'Na pausa'],
     [140, 'videos/cena-3d', 'typing', 'Mexendo na cena 3D'],
   ] },
-  { id: 'audio', agent: 'pessoa-5', name: 'Zenitsu', falas: [
+  { id: 'audio', agent: 'pessoa-5', name: 'Zenildo', falas: [
     [0, 'videos/audio', 'typing', 'Gravando a voz'], [44, 'videos/audio', 'shell', 'Esperando a música ficar pronta'],
     [80, 'videos/audio', 'thinking', 'Conferindo os efeitos'], [106, 'videos/audio', 'idle', 'Na pausa'],
     [134, 'videos/audio', 'typing', 'Gravando a voz'],

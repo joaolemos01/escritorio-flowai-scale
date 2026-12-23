@@ -86,4 +86,4 @@ maleta saíram. As poses são feitas por código.
 - `pessoa-6.glb`: Office worker in a light suit by Polyfork (https://polyfork.dev/asset/office-worker-in-a-light-suit-base), CC BY 4.0
 - `robo.glb`: Service Robot by Polyfork (https://polyfork.dev/asset/service-robot-93f82e), CC BY 4.0
 
-`joao.glb`, `bel.glb`, `kamaru.glb`, `edivaldo.glb`, `nilda.glb` e `eli.glb` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
+`joao.glb`, `bel.glb`, `kamaru.glb`, `edivaldo.glb`, `nilda.glb`, `eli.glb` e `zenildo.glb` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
