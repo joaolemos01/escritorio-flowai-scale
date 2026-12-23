@@ -52,7 +52,7 @@ const PAPEIS: Papel[] = [
     [0, 'equipe/postagem', 'typing', 'Escrevendo as legendas'], [88, 'equipe/postagem', 'typing', 'Colocando o vídeo na fila'],
     [112, 'equipe/postagem', 'idle', 'Na pausa'], [136, 'equipe/postagem', 'typing', 'Escrevendo as legendas'],
   ] },
-  { id: 'pesquisa', agent: 'pessoa-3', name: 'L', falas: [
+  { id: 'pesquisa', agent: 'pessoa-3', name: 'Eli', falas: [
     [0, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'], [50, 'equipe/pesquisa', 'thinking', 'Procurando pistas'],
     [76, 'equipe/pesquisa', 'typing', 'Anotando as lições'], [120, 'equipe/pesquisa', 'idle', 'Na pausa'],
     [142, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'],

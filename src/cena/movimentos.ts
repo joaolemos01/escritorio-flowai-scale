@@ -1,7 +1,7 @@
 import { AnimationMixer, type AnimationAction, type AnimationClip, type Object3D } from 'three'
 import type { Gesto } from '../vida/elenco'
 
-// Para quem traz os movimentos gravados no próprio arquivo, como o João, a Bel, o Kamaru, o Edivaldo e a Nilda. Os outros são posados por cálculo, em poses.ts.
+// Para quem traz os movimentos gravados no próprio arquivo, como o João, a Bel, o Kamaru, o Edivaldo, a Nilda e o Eli. Os outros são posados por cálculo, em poses.ts.
 
 /** Segundos para passar de um movimento a outro. */
 const TROCA = 0.5
@@ -20,6 +20,7 @@ export const MEDIDAS: Readonly<Record<string, Medida>> = {
   kamaru: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   edivaldo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   nilda: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  eli: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
 }
 
 type Faixa = { acao: AnimationAction; peso: number; antes: number }

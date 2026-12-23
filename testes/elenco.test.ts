@@ -10,16 +10,19 @@ import { colocar } from '../src/vida/lugares'
 import { SITUACOES } from '../src/vida/tipos'
 
 const planta = calcularPlanta(SALAS)
+/** O Eli não senta: fica de cócoras em cima do assento, que tem 44 cm. */
+const chaoDe = (arquivo: string, n: string) => (arquivo === 'eli' && ['Computador', 'Analisando', 'Esperando', 'Sentado'].includes(n) ? 0.44 : 0)
 
 it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Bel' })).toBe('bel')
   expect(corpoDe({ name: 'Kamaru' })).toBe('kamaru')
   expect(corpoDe({ name: 'Edivaldo' })).toBe('edivaldo')
   expect(corpoDe({ name: 'Nilda' })).toBe('nilda')
+  expect(corpoDe({ name: 'Eli' })).toBe('eli')
   for (const p of [{}, { name: 'Robin' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
-describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem']] as const)('%s no escritório', (nome, agent, project, post) => {
+describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa']] as const)('%s no escritório', (nome, agent, project, post) => {
   const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
   let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]
   const onde = (n: string) => (g.scene.getObjectByName(n) as Bone).getWorldPosition(new Vector3())
@@ -45,12 +48,13 @@ describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'vid
     const trilhas = g.animations.map((a) => a.tracks.map((t) => t.name).sort())
     for (const t of trilhas) expect(t).toEqual(trilhas[0])
   })
-  it('os pés ficam no chão, sem afundar', () => {
+  it('os pés ficam no chão (ou no assento), sem afundar', () => {
     const v = new Vector3()
     for (const n of DA_EQUIPE) for (const t of instantes(n)) {
       em(n, t)
       let menor = Infinity
       for (const [m, ids] of sola) { m.skeleton.update(); for (const i of ids) menor = Math.min(menor, m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).y) }
+      menor -= chaoDe(arquivo, n)
       expect(menor, `${n} ${t}`).toBeGreaterThan(-0.015); expect(menor, `${n} ${t}`).toBeLessThan(0.015)
     }
   })
