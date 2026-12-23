@@ -15,10 +15,11 @@ it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Bel' })).toBe('bel')
   expect(corpoDe({ name: 'Kamaru' })).toBe('kamaru')
   expect(corpoDe({ name: 'Edivaldo' })).toBe('edivaldo')
+  expect(corpoDe({ name: 'Nilda' })).toBe('nilda')
   for (const p of [{}, { name: 'Robin' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
-describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d']] as const)('%s no escritório', (nome, agent, project, post) => {
+describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem']] as const)('%s no escritório', (nome, agent, project, post) => {
   const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
   let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]
   const onde = (n: string) => (g.scene.getObjectByName(n) as Bone).getWorldPosition(new Vector3())

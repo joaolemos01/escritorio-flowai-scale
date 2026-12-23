@@ -48,7 +48,7 @@ const PAPEIS: Papel[] = [
     [100, 'qa/gerente', 'typing', 'Conferindo um carrossel'],
   ] },
   { id: 'ajudante', agent: 'robo', boss: 'gerente', falas: [[0, null], [20, 'qa/gerente', 'typing', 'Conferindo a lista'], [96, null]] },
-  { id: 'postagem', agent: 'pessoa-2', name: 'Nami', falas: [
+  { id: 'postagem', agent: 'pessoa-2', name: 'Nilda', falas: [
     [0, 'equipe/postagem', 'typing', 'Escrevendo as legendas'], [88, 'equipe/postagem', 'typing', 'Colocando o vídeo na fila'],
     [112, 'equipe/postagem', 'idle', 'Na pausa'], [136, 'equipe/postagem', 'typing', 'Escrevendo as legendas'],
   ] },
