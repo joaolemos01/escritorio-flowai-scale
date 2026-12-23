@@ -41,13 +41,22 @@ const PAPEIS: Papel[] = [
     [40, 'videos/montagem', 'typing', 'Fazendo o ajuste do QA'], [64, 'qa/videos', 'thinking', 'Mostrando o ajuste'],
     [88, 'qa/videos', 'idle', 'Vídeo aprovado'], [142, 'videos/montagem', 'typing', 'Montando o vídeo'],
   ] },
-  { id: 'gerente', agent: 'pessoa-4', celular: true, falas: [
+  { id: 'gerente', agent: 'pessoa-4', name: 'Bel', celular: true, falas: [
     [0, 'qa/gerente', 'typing', 'Conferindo um carrossel'], [24, 'qa/gerente', 'thinking', 'Conferindo o vídeo'],
     [36, 'qa/gerente', 'typing', 'Pediu um ajuste no vídeo'], [50, 'qa/gerente', 'typing', 'Conferindo um site'],
     [72, 'qa/gerente', 'thinking', 'Conferindo o ajuste'], [84, 'qa/gerente', 'typing', 'Vídeo aprovado'],
     [100, 'qa/gerente', 'typing', 'Conferindo um carrossel'],
   ] },
   { id: 'ajudante', agent: 'robo', boss: 'gerente', falas: [[0, null], [20, 'qa/gerente', 'typing', 'Conferindo a lista'], [96, null]] },
+  { id: 'postagem', agent: 'pessoa-2', name: 'Nami', falas: [
+    [0, 'equipe/postagem', 'typing', 'Escrevendo as legendas'], [88, 'equipe/postagem', 'typing', 'Colocando o vídeo na fila'],
+    [112, 'equipe/postagem', 'idle', 'Na pausa'], [136, 'equipe/postagem', 'typing', 'Escrevendo as legendas'],
+  ] },
+  { id: 'pesquisa', agent: 'pessoa-3', name: 'L', falas: [
+    [0, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'], [50, 'equipe/pesquisa', 'thinking', 'Procurando pistas'],
+    [76, 'equipe/pesquisa', 'typing', 'Anotando as lições'], [120, 'equipe/pesquisa', 'idle', 'Na pausa'],
+    [142, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'],
+  ] },
   { id: 'design', agent: 'pessoa-6', celular: true, falas: [
     [0, 'carrossel/design', 'typing', 'Desenhando o carrossel'], [30, 'carrossel/design', 'thinking', 'Escolhendo as cores'],
     [46, 'carrossel/design', 'waiting', 'Qual capa fica melhor?'], [84, 'carrossel/capa', 'typing', 'Fazendo a capa'],
