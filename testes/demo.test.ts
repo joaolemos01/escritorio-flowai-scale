@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -47,6 +48,8 @@ describe('demonstração', () => {
       const codigo = readdirSync(join(pasta, 'assets')).filter((a) => /\.(js|css)$/.test(a)).map((a) => readFileSync(join(pasta, 'assets', a), 'utf8')).join('\n')
       expect(codigo.includes('Demonstração')).toBe(true)
       expect(codigo.match(/EventSource|5191|127\.0\.0\.1|\?poses/g)).toBeNull()
+      // o endereço do personagem muda junto com o arquivo
+      expect(codigo).toContain(createHash('sha256').update(readFileSync('public/pessoas/joao.glb')).digest('hex').slice(0, 8))
     } finally { rmSync(pasta, { recursive: true, force: true }) }
   }, 30_000)
 })

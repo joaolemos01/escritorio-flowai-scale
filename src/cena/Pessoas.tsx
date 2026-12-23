@@ -65,7 +65,7 @@ type Corpo = {
 const giroAte = (de: number, ate: number) => Math.atan2(Math.sin(ate - de), Math.cos(ate - de))
 
 function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
-  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb`, false, false)
+  const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb?${import.meta.env.VITE_PESSOAS[c.arquivo]}`, false, false)
   const { gl, invalidate } = useThree()
   const grupo = useRef<Group>(null), mancha = useRef<Mesh>(null)
   const feito = useMemo(() => {
