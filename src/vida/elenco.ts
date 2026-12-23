@@ -4,7 +4,7 @@ import type { Colocada } from './lugares'
 // Quem da equipe tem corpo próprio, com os movimentos gravados no arquivo. Os outros usam um corpo de APARENCIAS.
 
 /** Nome na equipe → arquivo em public/pessoas. */
-const CORPOS: Readonly<Record<string, string>> = { Bel: 'bel', Kamaru: 'kamaru', Edivaldo: 'edivaldo', Nilda: 'nilda', Eli: 'eli', Zenildo: 'zenildo' }
+const CORPOS: Readonly<Record<string, string>> = { Bel: 'bel', Kamaru: 'kamaru', Edivaldo: 'edivaldo', Nilda: 'nilda', Eli: 'eli', Zenildo: 'zenildo', Renata: 'renata', Robina: 'robina' }
 export const corpoDe = (p: { name?: string }) => (p.name && Object.hasOwn(CORPOS, p.name) ? CORPOS[p.name] : undefined)
 
 /** O que cada um deles sabe fazer. */

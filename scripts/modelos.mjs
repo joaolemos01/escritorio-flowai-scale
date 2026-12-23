@@ -60,7 +60,7 @@ maleta saíram. As poses são feitas por código.
 
 ${Object.entries(pessoas).map(([nome, p]) => `- \`${nome}.glb\`: ${p.credito}`).join('\n')}
 
-\`joao.glb\`, \`bel.glb\`, \`kamaru.glb\`, \`edivaldo.glb\`, \`nilda.glb\`, \`eli.glb\` e \`zenildo.glb\` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
+\`joao.glb\`, \`bel.glb\`, \`kamaru.glb\`, \`edivaldo.glb\`, \`nilda.glb\`, \`eli.glb\`, \`zenildo.glb\`, \`renata.glb\` e \`robina.glb\` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
 `)
 const conta = {}
 for (const p of prontas) conta[p.como] = (conta[p.como] ?? 0) + 1

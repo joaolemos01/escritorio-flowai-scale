@@ -15,7 +15,7 @@ type Fala = [de: number, onde: string, status: Situacao, frase: string] | [de: n
 type Papel = { id: string; agent: Aparencia; name?: string; boss?: string; celular?: true; falas: Fala[] }
 
 const PAPEIS: Papel[] = [
-  { id: 'roteiro', agent: 'pessoa-2', name: 'Robin', falas: [
+  { id: 'roteiro', agent: 'pessoa-2', name: 'Robina', falas: [
     [0, 'videos/roteiro', 'typing', 'Escrevendo o roteiro'], [36, 'videos/roteiro', 'thinking', 'Pensando no gancho'],
     [54, 'videos/roteiro', 'typing', 'Escrevendo o roteiro'], [92, 'videos/roteiro', 'idle', 'Na pausa'],
     [138, 'videos/roteiro', 'typing', 'Escrevendo o roteiro'],
@@ -31,7 +31,7 @@ const PAPEIS: Papel[] = [
     [134, 'videos/audio', 'typing', 'Gravando a voz'],
   ] },
   // usa a mesa do QA quando o vídeo não está lá
-  { id: 'revisora', agent: 'pessoa-6', name: 'Hinata', falas: [
+  { id: 'revisora', agent: 'pessoa-6', name: 'Renata', falas: [
     [0, null], [42, 'qa/videos', 'typing', 'Conferindo as cenas'], [62, null],
     [92, 'qa/videos', 'typing', 'Conferindo as cenas'], [116, 'qa/videos', 'thinking', 'Olhando cada detalhe'], [146, null],
   ] },
@@ -57,10 +57,20 @@ const PAPEIS: Papel[] = [
     [76, 'equipe/pesquisa', 'typing', 'Anotando as lições'], [120, 'equipe/pesquisa', 'idle', 'Na pausa'],
     [142, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'],
   ] },
-  { id: 'design', agent: 'pessoa-6', celular: true, falas: [
-    [0, 'carrossel/design', 'typing', 'Desenhando o carrossel'], [30, 'carrossel/design', 'thinking', 'Escolhendo as cores'],
-    [46, 'carrossel/design', 'waiting', 'Qual capa fica melhor?'], [84, 'carrossel/capa', 'typing', 'Fazendo a capa'],
-    [128, 'carrossel/design', 'typing', 'Desenhando o carrossel'],
+  { id: 'pauta', agent: 'pessoa-5', name: 'Ervino', falas: [
+    [0, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'], [28, 'carrossel/pauta', 'thinking', 'Pensando no gancho'],
+    [48, 'carrossel/pauta', 'typing', 'Montando o carrossel'], [104, 'carrossel/pauta', 'idle', 'Carrossel aprovado'],
+    [136, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'],
+  ] },
+  { id: 'texto', agent: 'pessoa-6', name: 'Violeta', falas: [
+    [0, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'], [18, 'carrossel/texto', 'typing', 'Escrevendo os textos'],
+    [70, 'carrossel/texto', 'typing', 'Escrevendo a legenda'], [96, 'carrossel/texto', 'idle', 'Na pausa'],
+    [132, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'],
+  ] },
+  { id: 'capa', agent: 'pessoa-4', name: 'Marina', celular: true, falas: [
+    [0, 'carrossel/capa', 'typing', 'Desenhando a capa'], [30, 'carrossel/capa', 'thinking', 'Escolhendo as cores'],
+    [46, 'carrossel/capa', 'waiting', 'Qual capa fica melhor?'], [84, 'carrossel/capa', 'typing', 'Fazendo a capa'],
+    [128, 'carrossel/capa', 'typing', 'Desenhando a capa'],
   ] },
   { id: 'sites', agent: 'pessoa-3', falas: [
     [0, null], [6, 'sites/previa', 'typing', 'Montando a prévia'], [56, 'sites/publicacao', 'shell', 'Publicando o site'],
