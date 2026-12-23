@@ -20,7 +20,7 @@ const PAPEIS: Papel[] = [
     [54, 'videos/roteiro', 'typing', 'Escrevendo o roteiro'], [92, 'videos/roteiro', 'idle', 'Na pausa'],
     [138, 'videos/roteiro', 'typing', 'Escrevendo o roteiro'],
   ] },
-  { id: 'cena', agent: 'pessoa-1', name: 'Edward', celular: true, falas: [
+  { id: 'cena', agent: 'pessoa-1', name: 'Edivaldo', celular: true, falas: [
     [0, 'videos/cena-3d', 'typing', 'Mexendo na cena 3D'], [32, 'videos/cena-3d', 'shell', 'Esperando a imagem ficar pronta'],
     [62, 'videos/cena-3d', 'typing', 'Mexendo na cena 3D'], [98, 'videos/cena-3d', 'idle', 'Na pausa'],
     [140, 'videos/cena-3d', 'typing', 'Mexendo na cena 3D'],
@@ -36,7 +36,7 @@ const PAPEIS: Papel[] = [
     [92, 'qa/videos', 'typing', 'Conferindo as cenas'], [116, 'qa/videos', 'thinking', 'Olhando cada detalhe'], [146, null],
   ] },
   // o vídeo vai ao QA, volta para ajuste e é aprovado
-  { id: 'montagem', agent: 'pessoa-3', name: 'Shikamaru', celular: true, falas: [
+  { id: 'montagem', agent: 'pessoa-3', name: 'Kamaru', celular: true, falas: [
     [0, 'videos/montagem', 'typing', 'Montando o vídeo'], [16, 'qa/videos', 'thinking', 'Mostrando o vídeo'],
     [40, 'videos/montagem', 'typing', 'Fazendo o ajuste do QA'], [64, 'qa/videos', 'thinking', 'Mostrando o ajuste'],
     [88, 'qa/videos', 'idle', 'Vídeo aprovado'], [142, 'videos/montagem', 'typing', 'Montando o vídeo'],

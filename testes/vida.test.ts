@@ -43,8 +43,8 @@ describe('lugares', () => {
     expect(b!.titulo).toBe('Áudio')
   })
   it('quem tem nome aparece com ele, na mesa e na pausa', () => {
-    const g = [p('a', { name: 'Edward', post: 'cena-3d' }), p('b', { name: 'Robin', status: 'idle' })], livres = paradas(planta)
-    expect(colocar(g, planta, sentar(g, planta, new Map(), livres, 100), livres).map((x) => x.titulo)).toEqual(['Edward', 'Robin'])
+    const g = [p('a', { name: 'Edivaldo', post: 'cena-3d' }), p('b', { name: 'Robin', status: 'idle' })], livres = paradas(planta)
+    expect(colocar(g, planta, sentar(g, planta, new Map(), livres, 100), livres).map((x) => x.titulo)).toEqual(['Edivaldo', 'Robin'])
   })
   it('o ajudante fica perto de quem o chamou', () => {
     const g = [p('a'), p('r', { agent: 'robo', boss: 'a' })]
@@ -63,7 +63,7 @@ describe('mensagens da ponte', () => {
 
 describe('personagens', () => {
   it('há um arquivo para cada aparência', () => {
-    expect(readdirSync('public/pessoas').sort()).toEqual([...APARENCIAS, 'joao'].map((a) => `${a}.glb`).sort())
+    expect(readdirSync('public/pessoas').sort()).toEqual([...APARENCIAS, 'joao', 'bel', 'kamaru', 'edivaldo'].map((a) => `${a}.glb`).sort())
   })
   it.each(APARENCIAS)('%s: mãos e pés no lugar em todas as situações', async (nome) => {
     const b = readFileSync(`public/pessoas/${nome}.glb`)

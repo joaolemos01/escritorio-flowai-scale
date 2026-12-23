@@ -1,0 +1,91 @@
+import { readFileSync } from 'node:fs'
+import { Vector3, type Bone, type SkinnedMesh } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { atuar, criarAtor, MEDIDAS, type Ator } from '../src/cena/movimentos'
+import { SALAS } from '../src/dados/salas'
+import { calcularPlanta } from '../src/planta/planta'
+import { corpoDe, DA_EQUIPE, gestoDe, naMesa } from '../src/vida/elenco'
+import { colocar } from '../src/vida/lugares'
+import { SITUACOES } from '../src/vida/tipos'
+
+const planta = calcularPlanta(SALAS)
+
+it('só quem é do elenco troca de corpo', () => {
+  expect(corpoDe({ name: 'Bel' })).toBe('bel')
+  expect(corpoDe({ name: 'Kamaru' })).toBe('kamaru')
+  expect(corpoDe({ name: 'Edivaldo' })).toBe('edivaldo')
+  for (const p of [{}, { name: 'Robin' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
+})
+
+describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d']] as const)('%s no escritório', (nome, agent, project, post) => {
+  const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
+  let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]
+  const onde = (n: string) => (g.scene.getObjectByName(n) as Bone).getWorldPosition(new Vector3())
+  const dura = (n: string) => g.animations.find((a) => a.name === n)!.duration
+  function em(n: (typeof DA_EQUIPE)[number], t: number) {
+    atuar(ator, n, 0, 0, true)
+    ator.faixas.get(n)!.acao.time = t; ator.mixer.update(0); g.scene.updateMatrixWorld(true)
+  }
+  const instantes = (n: string) => Array.from({ length: Math.ceil(dura(n) / 0.25) }, (_, i) => i * 0.25)
+  beforeAll(async () => {
+    const b = readFileSync(`public/pessoas/${arquivo}.glb`)
+    g = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, '')
+    ator = criarAtor(g.scene, g.animations, volta)
+    sola = []
+    g.scene.traverse((o) => {
+      const m = o as SkinnedMesh
+      if (m.isSkinnedMesh) sola.push([m, [...new Set(m.geometry.index!.array)].filter((i) => m.geometry.attributes.position!.getY(i) < 0.05)])
+    })
+  })
+
+  it('tem todos os movimentos, e todos mexem nos mesmos ossos', () => {
+    expect(g.animations.map((a) => a.name).sort()).toEqual([...DA_EQUIPE].sort())
+    const trilhas = g.animations.map((a) => a.tracks.map((t) => t.name).sort())
+    for (const t of trilhas) expect(t).toEqual(trilhas[0])
+  })
+  it('os pés ficam no chão, sem afundar', () => {
+    const v = new Vector3()
+    for (const n of DA_EQUIPE) for (const t of instantes(n)) {
+      em(n, t)
+      let menor = Infinity
+      for (const [m, ids] of sola) { m.skeleton.update(); for (const i of ids) menor = Math.min(menor, m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).y) }
+      expect(menor, `${n} ${t}`).toBeGreaterThan(-0.015); expect(menor, `${n} ${t}`).toBeLessThan(0.015)
+    }
+  })
+  it('andando, o pé apoiado acompanha o chão', () => {
+    const N = 60, d = dura('Andando') / N
+    for (const l of ['Left', 'Right']) {
+      em('Parado', 0); const chao = onde(l + 'ToeBase').y
+      let apoiado = 0
+      for (let i = 0; i < N; i++) {
+        em('Andando', i * d); const a = onde(l + 'ToeBase')
+        em('Andando', (i + 1) * d - 1e-6); const b = onde(l + 'ToeBase')
+        if (Math.max(a.y, b.y) > chao + 0.002) continue
+        apoiado++
+        expect(b.z - a.z, `${l} ${i}`).toBeCloseTo(-volta / N, 2.5)
+      }
+      expect(apoiado).toBeGreaterThan(N * 0.25)
+    }
+  })
+  it('digita em cima do teclado, sem entrar na mesa', () => {
+    for (const t of instantes('Computador')) {
+      em('Computador', t)
+      for (const l of ['Left', 'Right']) for (const d of ['Index3', 'Middle3', '']) expect(onde(`${l}Hand${d}`).y, `${l}${d} ${t}`).toBeGreaterThan(mesa!.tampo + 0.02)
+      expect(Math.abs(onde('LeftHandMiddle3').z - mesa!.alcance), `${t}`).toBeLessThan(0.1)
+    }
+  })
+  it('a caneca só aparece no café', () => {
+    for (const n of DA_EQUIPE) { em(n, 1); expect((g.scene.getObjectByName('Caneca') as Bone).scale.x, n).toBeCloseTo(n === 'Cafe' ? 1 : 0, 2) }
+  })
+  it('cada situação tem o seu movimento', () => {
+    const gestos = SITUACOES.map((status) => {
+      const [p] = colocar([{ id: 'a', agent, name: nome, project, status, task: 'x', since: 0 }], planta, new Map([['a', `${project}/${post}`]]))
+      expect(mesa).toEqual(expect.objectContaining({ tampo: p!.tampo }))
+      return gestoDe(p!)
+    })
+    expect(gestos).toEqual(['Computador', 'Analisando', 'Esperando', 'Chamando', 'Parado'])
+    expect(gestos.map(naMesa)).toEqual([true, true, true, false, false])
+    expect(gestoDe({ pose: 'idle', sala: 'copa' })).toBe('Cafe')
+  })
+})

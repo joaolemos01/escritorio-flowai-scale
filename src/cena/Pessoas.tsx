@@ -5,12 +5,13 @@ import type { Group, Mesh, SkinnedMesh } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import type { Mapa } from '../planta/caminho'
 import type { Ponto } from '../planta/planta'
-import type { Destino, Movimento } from '../vida/joao'
+import { corpoDe, gestoDe, naMesa, type Gesto } from '../vida/elenco'
+import type { Destino } from '../vida/joao'
 import type { Colocada } from '../vida/lugares'
 import { onde } from '../vida/onde'
 import type { Pose } from '../vida/tipos'
 import { JOAO } from '../vida/useJoao'
-import { atuar, criarAtor, PASSO_CURTO } from './movimentos'
+import { atuar, criarAtor, MEDIDAS } from './movimentos'
 import { aproximar, lerCorpo, posar } from './poses'
 
 const semAnimacao = () => matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -18,7 +19,9 @@ const QUADRO = 1000 / 30
 const LENTO = 60 // milissegundos
 const PASSO = 1.35 // metros por segundo
 const PERTO = 1.1 // até aqui é só levantar ou sentar, sem caminhar
-const ALTURA: Partial<Record<Pose | Movimento, number>> = { waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55, Sentado: 1.85, Videogame: 1.85 }
+const ALTURA: Partial<Record<Pose | Gesto, number>> = {
+  waiting: 2.1, typing: 1.55, thinking: 1.55, shell: 1.55, sentado: 1.55, Computador: 1.75, Analisando: 1.75, Esperando: 1.75, Sentado: 1.85, Videogame: 1.85,
+}
 
 /** Quem está andando, mudando de pose ou tocando um movimento gravado. Enquanto houver alguém aqui, a tela redesenha. */
 const mexendo = new Set<string>()
@@ -54,7 +57,9 @@ type Corpo = {
   id: string; arquivo: string; pos: Ponto; giro: number; tampo?: number; alcance?: number
   pose?: Pose
   /** No lugar da pose, para quem traz os movimentos no arquivo. */
-  movimento?: Movimento
+  movimento?: Gesto
+  /** Metros acima do chão, para a mão acertar uma mesa de outra altura. */
+  sobe?: number
   /** De onde aparece; sem isso, já surge no lugar. */
   vemDe?: Ponto | undefined
   chegou?: (() => void) | undefined
@@ -67,6 +72,7 @@ const giroAte = (de: number, ate: number) => Math.atan2(Math.sin(ate - de), Math
 function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
   const { scene, animations } = useGLTF(`${import.meta.env.BASE_URL}pessoas/${c.arquivo}.glb?${import.meta.env.VITE_PESSOAS[c.arquivo]}`, false, false)
   const { gl, invalidate } = useThree()
+  const medida = MEDIDAS[c.arquivo]
   const grupo = useRef<Group>(null), mancha = useRef<Mesh>(null)
   const feito = useMemo(() => {
     const boneco = clone(scene), malhas: SkinnedMesh[] = []
@@ -74,8 +80,8 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
       const m = o as SkinnedMesh
       if (m.isSkinnedMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.raycast = () => {}; malhas.push(m) }
     })
-    return { boneco, malhas, corpo: lerCorpo(boneco), ator: animations.length ? criarAtor(boneco, animations) : null }
-  }, [scene, animations])
+    return { boneco, malhas, corpo: lerCorpo(boneco), ator: animations.length && medida ? criarAtor(boneco, animations, medida.volta) : null }
+  }, [scene, animations, medida])
   // cada um começa num ponto diferente, para ninguém digitar igual
   const fase = useMemo(() => [...c.id].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 997, 7) / 10, [c.id])
   const e = useRef({ nasceu: false, rota: null as Ponto[] | null, nova: false, assentou: false, andado: 0, t: 0, avisar: false }).current
@@ -92,7 +98,7 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
     e.rota = !semAnimacao() && Math.hypot(c.pos[0] - aqui[0], c.pos[1] - aqui[1]) > PERTO ? mapa.rota(aqui, c.pos).slice(1) : null
     e.nova = true; e.assentou = false
     mexendo.add(c.id); invalidate()
-  }, [c.pos[0], c.pos[1], c.giro, c.pose, c.ordem, c.id, mapa, e, invalidate])
+  }, [c.pos[0], c.pos[1], c.giro, c.pose, c.movimento, c.ordem, c.id, mapa, e, invalidate])
   useEffect(() => () => { mexendo.delete(c.id); onde.delete(c.id) }, [c.id])
 
   useFrame((_, delta) => {
@@ -100,7 +106,7 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
     e.t += dt
     // a aba ficou escondida no meio do caminho: já chegou
     if (e.rota && !e.nova && delta > 2) { const f = e.rota.at(-1)!; g.position.set(f[0], 0, f[1]); e.rota = null }
-    let resta = e.nova ? 0 : (feito.ator ? PASSO_CURTO : PASSO) * dt
+    let resta = e.nova ? 0 : (medida?.passo ?? PASSO) * dt
     e.nova = false
     const [dx, dz] = e.rota?.[0] ? [e.rota[0][0] - g.position.x, e.rota[0][1] - g.position.z] : [0, 0]
     if (e.rota && Math.hypot(dx, dz) > 0.01) {
@@ -124,6 +130,7 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
       g.position.x += (c.pos[0] - g.position.x) * k; g.position.z += (c.pos[1] - g.position.z) * k; g.rotation.y += vira * k
       longe = Math.abs(c.pos[0] - g.position.x) + Math.abs(c.pos[1] - g.position.z) + Math.abs(vira) * (1 - k)
     }
+    g.position.y += ((anda ? 0 : c.sobe ?? 0) - g.position.y) * k
     e.nasceu = true
     const pose = c.pose ?? 'idle', movimento = c.movimento ?? 'Parado'
     const falta = feito.ator ? atuar(feito.ator, anda ? 'Andando' : movimento, dt, e.andado, parado)
@@ -154,6 +161,16 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
   )
 }
 
+/** Quem tem corpo próprio traz o movimento gravado; numa mesa diferente da gravação, o corpo se ajeita para a mão cair no teclado. */
+function comCorpo(p: Colocada): Pick<Corpo, 'arquivo' | 'pos' | 'pose' | 'movimento' | 'sobe'> {
+  const arquivo = corpoDe(p)
+  if (!arquivo) return { arquivo: p.agent, pos: p.pos, pose: p.pose }
+  const movimento = gestoDe(p), mesa = naMesa(movimento) ? MEDIDAS[arquivo]?.mesa : undefined
+  if (!mesa) return { arquivo, pos: p.pos, movimento }
+  const frente = p.alcance - mesa.alcance
+  return { arquivo, movimento, sobe: p.tampo - mesa.tampo, pos: [p.pos[0] + Math.sin(p.giro) * frente, p.pos[1] + Math.cos(p.giro) * frente] }
+}
+
 /** Personagem que não carrega some, sem derrubar o escritório. */
 class Reserva extends Component<{ children: ReactNode }, { falhou: boolean }> {
   override state = { falhou: false }
@@ -179,8 +196,8 @@ export function Pessoas({ gente, mapa, porta, joao }: Props) {
   }, [gente])
 
   const corpos: Corpo[] = [
-    ...gente.map((p): Corpo => ({ id: p.id, arquivo: p.agent, pos: p.pos, giro: p.giro, pose: p.pose, tampo: p.tampo, alcance: p.alcance, vemDe: daCasa.current?.has(p.id) ? undefined : porta })),
-    ...saindo.map((p): Corpo => ({ id: p.id, arquivo: p.agent, pos: porta, giro: Math.PI, pose: 'idle', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
+    ...gente.map((p): Corpo => ({ id: p.id, ...comCorpo(p), giro: p.giro, tampo: p.tampo, alcance: p.alcance, vemDe: daCasa.current?.has(p.id) ? undefined : porta })),
+    ...saindo.map((p): Corpo => ({ id: p.id, arquivo: corpoDe(p) ?? p.agent, pos: porta, giro: Math.PI, pose: 'idle', movimento: 'Parado', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
     { id: JOAO, arquivo: JOAO, ...joao.destino, ordem: joao.destino, chegou: joao.chegou },
   ]
   return (

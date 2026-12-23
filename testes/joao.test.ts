@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs'
 import { Object3D, Vector3, type Bone, type SkinnedMesh } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { atuar, criarAtor, VOLTA, type Ator } from '../src/cena/movimentos'
+import { atuar, criarAtor, MEDIDAS, type Ator } from '../src/cena/movimentos'
 import { SALAS } from '../src/dados/salas'
 import { criarMapa } from '../src/planta/caminho'
 import { calcularPlanta } from '../src/planta/planta'
 import { decidir, MOVIMENTOS, type Movimento } from '../src/vida/joao'
 import { colocar } from '../src/vida/lugares'
 
+const VOLTA = MEDIDAS.joao!.volta
 type Gltf = Awaited<ReturnType<GLTFLoader['parseAsync']>>
 let g: Gltf, ator: Ator, sola: [SkinnedMesh, number[]][]
 const osso = (n: string) => g.scene.getObjectByName(n) as Bone
@@ -25,7 +26,7 @@ const instantes = (n: string, passo = 0.25) => Array.from({ length: Math.ceil(du
 beforeAll(async () => {
   const b = readFileSync('public/pessoas/joao.glb')
   g = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, '')
-  ator = criarAtor(g.scene, g.animations)
+  ator = criarAtor(g.scene, g.animations, VOLTA)
   sola = []
   g.scene.traverse((o) => {
     const m = o as SkinnedMesh
