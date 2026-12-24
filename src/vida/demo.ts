@@ -57,17 +57,17 @@ const PAPEIS: Papel[] = [
     [76, 'equipe/pesquisa', 'typing', 'Anotando as lições'], [120, 'equipe/pesquisa', 'idle', 'Na pausa'],
     [142, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'],
   ] },
-  { id: 'pauta', agent: 'pessoa-5', name: 'Ervino', falas: [
+  { id: 'pauta', agent: 'pessoa-5', name: 'Erwin', falas: [
     [0, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'], [28, 'carrossel/pauta', 'thinking', 'Pensando no gancho'],
     [48, 'carrossel/pauta', 'typing', 'Montando o carrossel'], [104, 'carrossel/pauta', 'idle', 'Carrossel aprovado'],
     [136, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'],
   ] },
-  { id: 'texto', agent: 'pessoa-6', name: 'Violeta', falas: [
+  { id: 'texto', agent: 'pessoa-6', name: 'Violet', falas: [
     [0, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'], [18, 'carrossel/texto', 'typing', 'Escrevendo os textos'],
     [70, 'carrossel/texto', 'typing', 'Escrevendo a legenda'], [96, 'carrossel/texto', 'idle', 'Na pausa'],
     [132, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'],
   ] },
-  { id: 'capa', agent: 'pessoa-4', name: 'Marina', celular: true, falas: [
+  { id: 'capa', agent: 'pessoa-4', name: 'Marin', celular: true, falas: [
     [0, 'carrossel/capa', 'typing', 'Desenhando a capa'], [30, 'carrossel/capa', 'thinking', 'Escolhendo as cores'],
     [46, 'carrossel/capa', 'waiting', 'Qual capa fica melhor?'], [84, 'carrossel/capa', 'typing', 'Fazendo a capa'],
     [128, 'carrossel/capa', 'typing', 'Desenhando a capa'],

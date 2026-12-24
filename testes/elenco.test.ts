@@ -22,7 +22,7 @@ it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Zenildo' })).toBe('zenildo')
   expect(corpoDe({ name: 'Renata' })).toBe('renata')
   expect(corpoDe({ name: 'Robina' })).toBe('robina')
-  for (const p of [{}, { name: 'Ervino' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
+  for (const p of [{}, { name: 'Erwin' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
 describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro']] as const)('%s no escritório', (nome, agent, project, post) => {
