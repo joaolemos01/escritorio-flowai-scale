@@ -1,7 +1,7 @@
 import { AnimationMixer, type AnimationAction, type AnimationClip, type Object3D } from 'three'
 import type { Gesto } from '../vida/elenco'
 
-// Para quem traz os movimentos gravados no próprio arquivo, como o João, a Bel, o Kamaru, o Edivaldo, a Nilda, o Eli, o Zenildo, a Renata e a Robina. Os outros são posados por cálculo, em poses.ts.
+// Para quem traz os movimentos gravados no próprio arquivo, como o João, a Bel e o resto do elenco. Os outros são posados por cálculo, em poses.ts.
 
 /** Segundos para passar de um movimento a outro. */
 const TROCA = 0.5
@@ -24,6 +24,13 @@ export const MEDIDAS: Readonly<Record<string, Medida>> = {
   zenildo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   renata: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   robina: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  ervino: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  violeta: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  marina: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  buma: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  senvaldo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  quiteria: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  chicao: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
 }
 
 type Faixa = { acao: AnimationAction; peso: number; antes: number }

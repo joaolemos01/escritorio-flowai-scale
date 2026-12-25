@@ -57,28 +57,59 @@ const PAPEIS: Papel[] = [
     [76, 'equipe/pesquisa', 'typing', 'Anotando as lições'], [120, 'equipe/pesquisa', 'idle', 'Na pausa'],
     [142, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'],
   ] },
-  { id: 'pauta', agent: 'pessoa-5', name: 'Erwin', falas: [
+  { id: 'pauta', agent: 'pessoa-5', name: 'Ervino', falas: [
     [0, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'], [28, 'carrossel/pauta', 'thinking', 'Pensando no gancho'],
     [48, 'carrossel/pauta', 'typing', 'Montando o carrossel'], [104, 'carrossel/pauta', 'idle', 'Carrossel aprovado'],
     [136, 'carrossel/pauta', 'typing', 'Escolhendo o assunto'],
   ] },
-  { id: 'texto', agent: 'pessoa-6', name: 'Violet', falas: [
+  { id: 'texto', agent: 'pessoa-6', name: 'Violeta', falas: [
     [0, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'], [18, 'carrossel/texto', 'typing', 'Escrevendo os textos'],
     [70, 'carrossel/texto', 'typing', 'Escrevendo a legenda'], [96, 'carrossel/texto', 'idle', 'Na pausa'],
     [132, 'carrossel/texto', 'thinking', 'Pesquisando os fatos'],
   ] },
-  { id: 'capa', agent: 'pessoa-4', name: 'Marin', celular: true, falas: [
+  { id: 'capa', agent: 'pessoa-4', name: 'Marina', celular: true, falas: [
     [0, 'carrossel/capa', 'typing', 'Desenhando a capa'], [30, 'carrossel/capa', 'thinking', 'Escolhendo as cores'],
     [46, 'carrossel/capa', 'waiting', 'Qual capa fica melhor?'], [84, 'carrossel/capa', 'typing', 'Fazendo a capa'],
     [128, 'carrossel/capa', 'typing', 'Desenhando a capa'],
   ] },
-  { id: 'sites', agent: 'pessoa-3', falas: [
-    [0, null], [6, 'sites/previa', 'typing', 'Montando a prévia'], [56, 'sites/publicacao', 'shell', 'Publicando o site'],
-    [74, 'sites/publicacao', 'idle', 'Site no ar'], [118, null],
+  // o site sai da prévia, passa pela Bel e vai ao ar
+  { id: 'busca', agent: 'pessoa-2', name: 'Buma', falas: [
+    [0, 'sites/busca', 'typing', 'Procurando empresas sem site'], [34, 'sites/busca', 'thinking', 'Escolhendo as melhores'],
+    [52, 'sites/busca', 'typing', 'Procurando empresas sem site'], [108, 'sites/busca', 'idle', 'Na pausa'],
+    [130, 'sites/busca', 'typing', 'Procurando empresas sem site'],
   ] },
-  { id: 'whatsapp', agent: 'pessoa-2', falas: [
-    [0, 'whatsapp/duvidas', 'typing', 'Respondendo dúvidas'], [44, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'],
-    [58, 'whatsapp/fechamento', 'typing', 'Marcando uma conversa'], [110, 'whatsapp/duvidas', 'typing', 'Respondendo dúvidas'],
+  { id: 'previa', agent: 'pessoa-1', name: 'Senvaldo', falas: [
+    [0, 'sites/previa', 'typing', 'Montando a prévia'], [30, 'sites/previa', 'typing', 'Montando o site final'],
+    [50, 'sites/previa', 'thinking', 'Esperando a conferência'], [72, 'sites/previa', 'idle', 'Site aprovado'],
+    [102, 'sites/previa', 'typing', 'Montando a prévia'],
+  ] },
+  { id: 'entrega', agent: 'pessoa-6', name: 'Quitéria', falas: [
+    [0, 'sites/publicacao', 'typing', 'Preparando uma entrega'], [74, 'sites/publicacao', 'shell', 'Publicando o site'],
+    [94, 'sites/publicacao', 'idle', 'Site no ar'], [126, 'sites/publicacao', 'typing', 'Preparando uma entrega'],
+  ] },
+  { id: 'manutencao', agent: 'pessoa-3', name: 'Chicão', falas: [
+    [0, 'sites/manutencao', 'shell', 'Guardando as cópias'], [22, 'sites/manutencao', 'typing', 'Fazendo um ajuste no site'],
+    [66, 'sites/manutencao', 'thinking', 'Conferindo os sites no ar'], [114, 'sites/manutencao', 'idle', 'Na pausa'],
+    [144, 'sites/manutencao', 'shell', 'Guardando as cópias'],
+  ] },
+  // a conversa anda de mesa em mesa: primeiro contato, dúvidas, fechamento e pós-venda
+  { id: 'contato', agent: 'pessoa-5', name: 'Naruto', falas: [
+    [0, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'], [40, 'whatsapp/primeiro-contato', 'typing', 'Perguntando se viu a prévia'],
+    [68, 'whatsapp/primeiro-contato', 'idle', 'Mensagens de hoje enviadas'], [122, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'],
+  ] },
+  { id: 'duvidas', agent: 'pessoa-4', name: 'Frieren', falas: [
+    [0, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'], [14, 'whatsapp/duvidas', 'typing', 'Respondendo um cliente'],
+    [60, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'], [74, 'whatsapp/duvidas', 'typing', 'Respondendo um cliente'],
+    [116, 'whatsapp/duvidas', 'idle', 'Tudo respondido'], [146, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'],
+  ] },
+  { id: 'fechamento', agent: 'pessoa-1', name: 'Tanjiro', falas: [
+    [0, 'whatsapp/fechamento', 'typing', 'Cuidando de uma venda'], [34, 'whatsapp/fechamento', 'typing', 'Mandando o Pix'],
+    [56, 'whatsapp/fechamento', 'shell', 'Esperando o pagamento'], [86, 'whatsapp/fechamento', 'waiting', 'Confira um Pix'],
+    [106, 'whatsapp/fechamento', 'typing', 'Cuidando de uma venda'],
+  ] },
+  { id: 'pos-venda', agent: 'pessoa-2', name: 'Mikasa', falas: [
+    [0, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'], [48, 'whatsapp/pos-venda', 'idle', 'Tudo em dia'],
+    [106, 'whatsapp/pos-venda', 'typing', 'Mandando o recibo'], [128, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'],
   ] },
 ]
 

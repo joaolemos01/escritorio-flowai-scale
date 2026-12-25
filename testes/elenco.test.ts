@@ -22,10 +22,18 @@ it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Zenildo' })).toBe('zenildo')
   expect(corpoDe({ name: 'Renata' })).toBe('renata')
   expect(corpoDe({ name: 'Robina' })).toBe('robina')
-  for (const p of [{}, { name: 'Erwin' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
+  expect(corpoDe({ name: 'Ervino' })).toBe('ervino')
+  expect(corpoDe({ name: 'Violeta' })).toBe('violeta')
+  expect(corpoDe({ name: 'Marina' })).toBe('marina')
+  expect(corpoDe({ name: 'Buma' })).toBe('buma')
+  expect(corpoDe({ name: 'Senvaldo' })).toBe('senvaldo')
+  expect(corpoDe({ name: 'Quitéria' })).toBe('quiteria')
+  expect(corpoDe({ name: 'Chicão' })).toBe('chicao')
+  for (const p of [{}, { name: 'Naruto' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
-describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro']] as const)('%s no escritório', (nome, agent, project, post) => {
+describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro'],
+  ['Ervino', 'pessoa-5', 'carrossel', 'pauta'], ['Violeta', 'pessoa-6', 'carrossel', 'texto'], ['Marina', 'pessoa-4', 'carrossel', 'capa'], ['Buma', 'pessoa-2', 'sites', 'busca'], ['Senvaldo', 'pessoa-1', 'sites', 'previa'], ['Quitéria', 'pessoa-6', 'sites', 'publicacao'], ['Chicão', 'pessoa-3', 'sites', 'manutencao']] as const)('%s no escritório', (nome, agent, project, post) => {
   const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
   let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]
   const onde = (n: string) => (g.scene.getObjectByName(n) as Bone).getWorldPosition(new Vector3())
