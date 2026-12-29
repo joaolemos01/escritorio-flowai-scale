@@ -118,12 +118,12 @@ const PAPEIS: Papel[] = [
     [0, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'], [40, 'whatsapp/primeiro-contato', 'typing', 'Perguntando se viu a prévia'],
     [68, 'whatsapp/primeiro-contato', 'idle', 'Mensagens de hoje enviadas'], [122, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'],
   ] },
-  { id: 'duvidas', agent: 'pessoa-4', name: 'Frieren', falas: [
+  { id: 'duvidas', agent: 'pessoa-4', name: 'Filomena', falas: [
     [0, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'], [14, 'whatsapp/duvidas', 'typing', 'Respondendo um cliente'],
     [60, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'], [74, 'whatsapp/duvidas', 'typing', 'Respondendo um cliente'],
     [116, 'whatsapp/duvidas', 'idle', 'Tudo respondido'], [146, 'whatsapp/duvidas', 'thinking', 'Lendo a pergunta'],
   ] },
-  { id: 'fechamento', agent: 'pessoa-1', name: 'Tanjiro', falas: [
+  { id: 'fechamento', agent: 'pessoa-1', name: 'Tonho', falas: [
     [0, 'whatsapp/fechamento', 'typing', 'Cuidando de uma venda'], [34, 'whatsapp/fechamento', 'typing', 'Mandando o Pix'],
     [56, 'whatsapp/fechamento', 'shell', 'Esperando o pagamento'], [86, 'whatsapp/fechamento', 'waiting', 'Confira um Pix'],
     [106, 'whatsapp/fechamento', 'typing', 'Cuidando de uma venda'],
