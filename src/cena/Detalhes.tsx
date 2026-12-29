@@ -11,6 +11,13 @@ const SITE: Peca[] = [
   [-0.62, -0.41, 0.54, 0.26, '#dfe7ee'], [0, -0.41, 0.54, 0.26, '#dfe7ee'], [0.62, -0.41, 0.54, 0.26, '#dfe7ee'],
 ]
 const DIGITANDO: Peca[] = [[-0.36, 0, 0.17, 0.17, '#22c55e'], [0, 0, 0.17, 0.17, '#22c55e'], [0.36, 0, 0.17, 0.17, '#22c55e']]
+/** Calendário de postagens: cada quadrado colorido é um dia com algo marcado. */
+const VAZIO = '#dfe7ee'
+const CALENDARIO: Peca[] = [
+  [0, 0, 1.06, 0.64, '#f7f9fb'], [0, 0.265, 1.06, 0.11, '#06b6d4'], [-0.32, 0.265, 0.3, 0.035, '#ffffff'],
+  ...['#ff4b4b', VAZIO, '#e1499a', '#3b7bf6', VAZIO, VAZIO, '#22303d', '#ff4b4b', VAZIO, '#e1499a', '#3b7bf6', VAZIO, VAZIO, '#22303d', VAZIO]
+    .map((cor, i): Peca => [-0.4 + (i % 5) * 0.2, 0.12 - Math.floor(i / 5) * 0.165, 0.155, 0.125, cor]),
+]
 
 function Painel({ sala, x, y, pecas, bolas }: { sala: SalaPosta; x: number; y: number; pecas: Peca[]; bolas?: boolean }) {
   const s = sala.fileira === 'norte' ? 1 : -1
@@ -26,9 +33,10 @@ function Painel({ sala, x, y, pecas, bolas }: { sala: SalaPosta; x: number; y: n
   )
 }
 
-/** O que aparece dentro da janela de navegador e do balão, que vêm vazios. */
+/** O que aparece dentro das janelas de navegador e do balão, que vêm vazios. */
 export function Detalhes({ salas }: { salas: SalaPosta[] }) {
   return salas.map((s) =>
     s.sala.id === 'sites' ? <Painel key="site" sala={s} x={-1.4} y={1.65} pecas={SITE} />
+      : s.sala.id === 'postagem' ? <Painel key="calendario" sala={s} x={2.15} y={1.775} pecas={CALENDARIO} />
       : s.sala.id === 'whatsapp' ? <Painel key="balao" sala={s} x={-0.9} y={1.78} pecas={DIGITANDO} bolas /> : null)
 }

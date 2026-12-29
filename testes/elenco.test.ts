@@ -32,7 +32,7 @@ it('só quem é do elenco troca de corpo', () => {
   for (const p of [{}, { name: 'Naruto' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
-describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'equipe', 'postagem'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro'],
+describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'postagem', 'fila'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro'],
   ['Ervino', 'pessoa-5', 'carrossel', 'pauta'], ['Violeta', 'pessoa-6', 'carrossel', 'texto'], ['Marina', 'pessoa-4', 'carrossel', 'capa'], ['Buma', 'pessoa-2', 'sites', 'busca'], ['Senvaldo', 'pessoa-1', 'sites', 'previa'], ['Quitéria', 'pessoa-6', 'sites', 'publicacao'], ['Chicão', 'pessoa-3', 'sites', 'manutencao']] as const)('%s no escritório', (nome, agent, project, post) => {
   const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
   let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]

@@ -35,11 +35,12 @@ function conferir(salas: Sala[]) {
 }
 
 describe('planta', () => {
-  it('o escritório de verdade tem 12 salas e duas vagas', () => {
+  it('o escritório de verdade tem 13 salas e uma vaga', () => {
     const p = conferir(SALAS)
-    expect(p.salas).toHaveLength(12)
-    expect(p.vagas).toHaveLength(2)
+    expect(p.salas).toHaveLength(13)
+    expect(p.vagas).toHaveLength(1)
     expect(p.largura).toBe(42)
+    expect(p.salas.find((s) => s.sala.id === 'postagem')!.postos.map((x) => x.endereco)).toEqual(['fila', 'youtube', 'instagram', 'facebook', 'tiktok'].map((m) => `postagem/${m}`))
     expect(p.salas.find((s) => s.sala.id === 'videos')!.postos[0]!.endereco).toBe('videos/roteiro')
   })
 

@@ -32,7 +32,7 @@ describe('demonstração', () => {
   })
   it('a equipe aparece com nome', () => {
     const nomes = new Set(Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s)).flat().map((p) => p.name).filter(Boolean))
-    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Edivaldo', 'Eli', 'Ervino', 'Frieren', 'Kamaru', 'Marina', 'Mikasa', 'Naruto', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tanjiro', 'Violeta', 'Zenildo'])
+    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Chika', 'Edivaldo', 'Eli', 'Ervino', 'Frieren', 'Gojo', 'Kakashi', 'Kamaru', 'Marina', 'Mikasa', 'Naruto', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tanjiro', 'Usagi', 'Violeta', 'Zenildo'])
   })
   it('a sala do WhatsApp tem a equipe nas quatro mesas, e o Pix espera o João antes do recibo', () => {
     const sala = (s: number) => cenaDaDemo(s).filter((p) => p.project === 'whatsapp')
@@ -41,6 +41,19 @@ describe('demonstração', () => {
     ])
     expect(sala(95).find((p) => p.name === 'Tanjiro')).toMatchObject({ status: 'waiting', task: 'Confira um Pix' })
     expect(sala(110).find((p) => p.name === 'Mikasa')).toMatchObject({ status: 'typing', task: 'Mandando o recibo' })
+  })
+  it('na sala de Postagem o vídeo só entra na fila depois de aprovado, e sai uma rede por vez', () => {
+    const sala = (s: number) => cenaDaDemo(s).filter((p) => p.project === 'postagem')
+    expect(sala(20).map((p) => [p.name, p.post])).toEqual([['Nilda', 'fila'], ['Gojo', 'youtube'], ['Usagi', 'instagram'], ['Kakashi', 'facebook'], ['Chika', 'tiktok']])
+    const naFila = Array.from({ length: VOLTA }, (_, s) => s).find((s) => sala(s).some((p) => p.task === 'Colocando o vídeo na fila'))!
+    expect(cenaDaDemo(naFila).find((p) => p.id === 'montagem')!.task).toBe('Vídeo aprovado')
+    const ordem: string[] = []
+    for (let s = 0; s < VOLTA; s++) {
+      const postando = sala(s).filter((p) => p.task === 'Postando um vídeo')
+      expect(postando.length, `segundo ${s}`).toBeLessThan(2)
+      if (postando[0] && ordem.at(-1) !== postando[0].post) { expect(s).toBeGreaterThan(naFila); ordem.push(postando[0].post!) }
+    }
+    expect(ordem).toEqual(['youtube', 'instagram', 'facebook', 'tiktok'])
   })
   it('conta a história: vai ao QA, volta para ajuste, é aprovado e a equipe descansa', () => {
     const m = [20, 45, 70, 90].map((s) => cenaDaDemo(s).find((p) => p.id === 'montagem')!)

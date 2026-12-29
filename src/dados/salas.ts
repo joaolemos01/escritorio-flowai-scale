@@ -88,6 +88,20 @@ export const SALAS: Sala[] = [
     ],
   },
   {
+    id: 'postagem', nome: 'Postagem', tipo: 'projeto', situacao: 'pronta', cor: '#06b6d4',
+    descricao: 'Posta sozinha os vídeos e carrosséis aprovados.',
+    postos: ['Fila', 'YouTube', 'Instagram', 'Facebook', 'TikTok'],
+    objetos: [
+      { modelo: 'quadro-branco', x: -1.9, z: -2.85, y: 0.9, parede: true },
+      { modelo: 'telao', x: 0, z: -2.86, y: 1.0, parede: true },
+      { modelo: 'relogio', x: 1.3, z: -2.9, y: 1.9, parede: true },
+      { modelo: 'janela-web', x: 2.15, z: -2.9, y: 1.4, escala: 1.5, parede: true },
+      { modelo: 'planta', x: 2.4, z: -2.4 },
+      { modelo: 'celular', x: 2.3, z: 2.1, giro: -25, escala: 9 },
+      { modelo: 'camera', x: -2.35, z: 2.1, giro: 150, escala: 0.78 },
+    ],
+  },
+  {
     id: 'recepcao', nome: 'Recepção', tipo: 'comum', situacao: 'pronta', cor: NEUTRO,
     descricao: 'Por onde os agentes chegam.', postos: [],
     objetos: [
@@ -121,7 +135,7 @@ export const SALAS: Sala[] = [
   {
     id: 'equipe', nome: 'Equipe compartilhada', tipo: 'comum', situacao: 'pronta', cor: '#8b5cf6',
     descricao: 'Mesa de quem trabalha em mais de um projeto.',
-    postos: ['Postagem', 'Pesquisa'],
+    postos: ['Pesquisa', 'Apoio'],
     objetos: [
       { modelo: 'armarios', x: -2.6, z: -2.6 },
       { modelo: 'armarios', x: -2.19, z: -2.6 },

@@ -49,8 +49,29 @@ const PAPEIS: Papel[] = [
   ] },
   { id: 'ajudante', agent: 'robo', boss: 'gerente', falas: [[0, null], [20, 'qa/gerente', 'typing', 'Conferindo a lista'], [96, null]] },
   { id: 'postagem', agent: 'pessoa-2', name: 'Nilda', falas: [
-    [0, 'equipe/postagem', 'typing', 'Escrevendo as legendas'], [88, 'equipe/postagem', 'typing', 'Colocando o vídeo na fila'],
-    [112, 'equipe/postagem', 'idle', 'Na pausa'], [136, 'equipe/postagem', 'typing', 'Escrevendo as legendas'],
+    [0, 'postagem/fila', 'typing', 'Escrevendo as legendas'], [88, 'postagem/fila', 'typing', 'Colocando o vídeo na fila'],
+    [98, 'postagem/fila', 'shell', 'Aviso mandado no Telegram'], [108, 'postagem/fila', 'idle', 'Na pausa'],
+    [136, 'postagem/fila', 'typing', 'Escrevendo as legendas'],
+  ] },
+  // o carrossel de antes sai primeiro; o vídeo aprovado sai em uma rede de cada vez
+  { id: 'youtube', agent: 'pessoa-5', name: 'Gojo', falas: [
+    [0, 'postagem/youtube', 'idle', 'Postado hoje'], [98, 'postagem/youtube', 'shell', 'Esperando a hora de postar'],
+    [108, 'postagem/youtube', 'typing', 'Postando um vídeo'], [118, 'postagem/youtube', 'idle', 'Postado hoje'],
+  ] },
+  { id: 'instagram', agent: 'pessoa-6', name: 'Usagi', falas: [
+    [0, 'postagem/instagram', 'shell', 'Esperando a hora de postar'], [24, 'postagem/instagram', 'typing', 'Postando um carrossel'],
+    [42, 'postagem/instagram', 'idle', 'Postado hoje'], [98, 'postagem/instagram', 'shell', 'Esperando a hora de postar'],
+    [118, 'postagem/instagram', 'typing', 'Postando um vídeo'], [128, 'postagem/instagram', 'shell', 'Esperando a hora de postar'],
+  ] },
+  { id: 'facebook', agent: 'pessoa-1', name: 'Kakashi', falas: [
+    [0, 'postagem/facebook', 'shell', 'Esperando a hora de postar'], [24, 'postagem/facebook', 'typing', 'Postando um carrossel'],
+    [46, 'postagem/facebook', 'idle', 'Postado hoje'], [98, 'postagem/facebook', 'shell', 'Esperando a hora de postar'],
+    [128, 'postagem/facebook', 'typing', 'Postando um vídeo'], [138, 'postagem/facebook', 'shell', 'Esperando a hora de postar'],
+  ] },
+  { id: 'tiktok', agent: 'pessoa-4', name: 'Chika', falas: [
+    [0, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'], [50, 'postagem/tiktok', 'typing', 'Postando um carrossel'],
+    [66, 'postagem/tiktok', 'idle', 'Postado hoje'], [98, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'],
+    [138, 'postagem/tiktok', 'typing', 'Postando um vídeo'], [148, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'],
   ] },
   { id: 'pesquisa', agent: 'pessoa-3', name: 'Eli', falas: [
     [0, 'equipe/pesquisa', 'typing', 'Estudando um vídeo viral'], [50, 'equipe/pesquisa', 'thinking', 'Procurando pistas'],
