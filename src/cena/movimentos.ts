@@ -15,7 +15,7 @@ type Medida = {
 }
 /** Medidas de cada um, pelo nome do arquivo. */
 export const MEDIDAS: Readonly<Record<string, Medida>> = {
-  joao: { passo: 1.05, volta: 0.707 },
+  joao: { passo: 1.05, volta: 0.707, mesa: { tampo: 0.76, alcance: 0.53 } },
   bel: { passo: 1.15, volta: 0.8733, mesa: { tampo: 0.72, alcance: 0.65 } },
   kamaru: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   edivaldo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },

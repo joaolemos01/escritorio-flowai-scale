@@ -7,7 +7,7 @@ import { juntoDe, ladoDeFora, type Colocada } from './lugares'
 
 /** O que ele sabe fazer: os movimentos gravados em public/pessoas/joao.glb. */
 export const MOVIMENTOS = [
-  'Parado', 'Andando', 'Conversando', 'Ajudando', 'Ajudando do outro lado', 'Observando', 'Fliperama', 'Videogame', 'Sentado', 'Cafe', 'Celular',
+  'Parado', 'Andando', 'Conversando', 'Ajudando', 'Ajudando do outro lado', 'Observando', 'Fliperama', 'Videogame', 'Sentado', 'Cafe', 'Celular', 'Computador',
 ] as const
 export type Movimento = (typeof MOVIMENTOS)[number]
 
@@ -17,6 +17,8 @@ export type Destino = {
   pos: Ponto; giro: number; movimento: Movimento; fala: string
   /** Segundos parado ali. */
   dura: number
+  /** Só na mesa dele: de que altura e distância é o teclado. Ele fica até o trabalho acabar. */
+  mesa?: { tampo: number; alcance: number }
 }
 type Entrada = { gente: Colocada[]; planta: Planta; livres: Parada[]; mapa: Mapa; ultimo: string | null; sorte?: () => number }
 
@@ -26,6 +28,17 @@ const naParada = ({ pose, sala }: Parada): Movimento =>
     : pose === 'sentado' ? (sala === 'jogos' ? 'Videogame' : 'Sentado') : sala === 'copa' ? 'Cafe' : 'Parado'
 
 export const naSala = (gente: Colocada[], sala: string) => gente.filter((p) => p.sala === sala && !p.posto)
+
+/** O gerente comercial, quando o servidor manda. No resto do tempo ele só circula. */
+export const ehJoao = (p: { name?: string }) => p.name === 'João'
+
+/** O João tem um corpo só: sai da lista dos outros, e a mesa vem à parte enquanto houver trabalho nela. */
+export function separarJoao(todos: Colocada[]): { mesa: Colocada | undefined; gente: Colocada[] } {
+  return { mesa: todos.find((p) => ehJoao(p) && p.posto && p.status !== 'idle'), gente: todos.filter((p) => !ehJoao(p)) }
+}
+
+export const sentarNaGerencia = (p: Colocada): Destino =>
+  ({ alvo: p.id, pos: p.pos, giro: p.giro, movimento: 'Computador', fala: p.task, dura: 0, mesa: { tampo: p.tampo, alcance: p.alcance } })
 
 export function decidir({ gente, planta, livres, mapa, ultimo, sorte = Math.random }: Entrada): Destino {
   const um = <T,>(l: T[]): T | undefined => l[Math.floor(sorte() * l.length)]

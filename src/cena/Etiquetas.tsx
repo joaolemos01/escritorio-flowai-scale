@@ -3,6 +3,7 @@ import { useEffect, type CSSProperties, type RefObject } from 'react'
 import { Vector3 } from 'three'
 import type { Planta } from '../planta/planta'
 import { resumo } from '../interface/Interface'
+import { ehJoao } from '../vida/joao'
 import type { Colocada } from '../vida/lugares'
 import { onde } from '../vida/onde'
 import { JOAO } from '../vida/useJoao'
@@ -16,7 +17,7 @@ export function etiquetasDe(planta: Planta, aberta: string | null, gente: Coloca
   if (sala) {
     if (sala.sala.situacao !== 'pronta') return [joao]
     const aqui = gente.filter((p) => p.sala === aberta), ocupados = new Set(aqui.map((p) => p.posto?.endereco))
-    const pessoas = aqui.map((p): Etiqueta => ({
+    const pessoas = aqui.filter((p) => !ehJoao(p)).map((p): Etiqueta => ({
       chave: p.id, texto: p.titulo, em: [p.pos[0], 2, p.pos[1]],
       cor: p.cor, tipo: 'pessoa', status: p.status, tarefa: p.task,
     }))

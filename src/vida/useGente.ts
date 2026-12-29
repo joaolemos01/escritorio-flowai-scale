@@ -3,6 +3,7 @@ import type { Planta } from '../planta/planta'
 import type { Parada } from '../planta/pontos'
 import { telaCompacta } from '../interface/tela'
 import { DEMO, tocarDemo } from './demo'
+import { ehJoao } from './joao'
 import { colocar, PAUSA, sentar, type Colocada } from './lugares'
 import { ouvirPonte } from './ponte'
 import type { Pessoa } from './tipos'
@@ -32,8 +33,10 @@ export function useGente(planta: Planta, livres: Parada[]): { gente: Colocada[];
   const lugar = useRef<Map<string, string>>(new Map())
   useEffect(() => {
     let espera: ReturnType<typeof setTimeout>
-    const receber = (lista: Pessoa[]) => {
+    const receber = (todos: Pessoa[]) => {
       clearTimeout(espera)
+      // sem trabalho na gerência, o João é só quem circula pelo escritório
+      const lista = todos.filter((p) => !ehJoao(p) || p.status !== 'idle')
       const agora = Date.now() / 1000
       lugar.current = sentar(lista, planta, lugar.current, livres, agora)
       setGente(colocar(lista, planta, lugar.current, livres))

@@ -132,6 +132,10 @@ const PAPEIS: Papel[] = [
     [0, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'], [48, 'whatsapp/pos-venda', 'idle', 'Tudo em dia'],
     [106, 'whatsapp/pos-venda', 'typing', 'Mandando o recibo'], [128, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'],
   ] },
+  // o João circula; só senta na gerência para fazer o relatório
+  { id: 'gerencia', agent: 'pessoa-1', name: 'João', falas: [
+    [0, null], [8, 'whatsapp/gerencia', 'typing', 'Lendo as conversas do dia'], [36, 'whatsapp/gerencia', 'typing', 'Escrevendo o relatório'], [64, null],
+  ] },
 ]
 
 /** Quem está no escritório neste segundo da demonstração. No celular, menos gente. */

@@ -161,14 +161,20 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
   )
 }
 
+type Mesa = { tampo: number; alcance: number }
+
 /** Quem tem corpo próprio traz o movimento gravado; numa mesa diferente da gravação, o corpo se ajeita para a mão cair no teclado. */
 function comCorpo(p: Colocada): Pick<Corpo, 'arquivo' | 'pos' | 'pose' | 'movimento' | 'sobe'> {
   const arquivo = corpoDe(p)
   if (!arquivo) return { arquivo: p.agent, pos: p.pos, pose: p.pose }
   const movimento = gestoDe(p), mesa = naMesa(movimento) ? MEDIDAS[arquivo]?.mesa : undefined
   if (!mesa) return { arquivo, pos: p.pos, movimento }
-  const frente = p.alcance - mesa.alcance
-  return { arquivo, movimento, sobe: p.tampo - mesa.tampo, pos: [p.pos[0] + Math.sin(p.giro) * frente, p.pos[1] + Math.cos(p.giro) * frente] }
+  return { arquivo, movimento, ...ajeitar(p, p, mesa) }
+}
+
+function ajeitar({ pos, giro }: { pos: Ponto; giro: number }, aqui: Mesa, gravada: Mesa): Pick<Corpo, 'pos' | 'sobe'> {
+  const frente = aqui.alcance - gravada.alcance
+  return { sobe: aqui.tampo - gravada.tampo, pos: [pos[0] + Math.sin(giro) * frente, pos[1] + Math.cos(giro) * frente] }
 }
 
 /** Personagem que não carrega some, sem derrubar o escritório. */
@@ -195,11 +201,12 @@ export function Pessoas({ gente, mapa, porta, joao }: Props) {
     antes.current = gente
   }, [gente])
 
+  const { mesa, ...ate } = joao.destino
   const corpos: Corpo[] = [
     ...gente.map((p): Corpo => ({ id: p.id, ...comCorpo(p), giro: p.giro, tampo: p.tampo, alcance: p.alcance, vemDe: daCasa.current?.has(p.id) ? undefined : porta })),
     // quem volta antes de chegar ao elevador já está na lista de cima
     ...saindo.filter((p) => !gente.some((g) => g.id === p.id)).map((p): Corpo => ({ id: p.id, arquivo: corpoDe(p) ?? p.agent, pos: porta, giro: Math.PI, pose: 'idle', movimento: 'Parado', chegou: () => setSaindo((s) => s.filter((q) => q.id !== p.id)) })),
-    { id: JOAO, arquivo: JOAO, ...joao.destino, ordem: joao.destino, chegou: joao.chegou },
+    { id: JOAO, arquivo: JOAO, ...ate, ...(mesa && ajeitar(ate, mesa, MEDIDAS[JOAO]!.mesa!)), ordem: joao.destino, chegou: joao.chegou },
   ]
   return (
     <>

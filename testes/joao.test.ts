@@ -6,8 +6,9 @@ import { atuar, criarAtor, MEDIDAS, type Ator } from '../src/cena/movimentos'
 import { SALAS } from '../src/dados/salas'
 import { criarMapa } from '../src/planta/caminho'
 import { calcularPlanta } from '../src/planta/planta'
-import { decidir, MOVIMENTOS, type Movimento } from '../src/vida/joao'
-import { colocar } from '../src/vida/lugares'
+import { decidir, MOVIMENTOS, sentarNaGerencia, separarJoao, type Movimento } from '../src/vida/joao'
+import { colocar, sentar } from '../src/vida/lugares'
+import type { Pessoa } from '../src/vida/tipos'
 
 const VOLTA = MEDIDAS.joao!.volta
 type Gltf = Awaited<ReturnType<GLTFLoader['parseAsync']>>
@@ -73,6 +74,14 @@ describe('arquivo do João', () => {
       expect(osso(x).scale.x, `${x} em ${n}`).toBeCloseTo(n === de ? 1 : 0, 2)
     }
   })
+  it('digita em cima do teclado, sem entrar na mesa', () => {
+    const { tampo, alcance } = MEDIDAS.joao!.mesa!
+    for (const t of instantes('Computador')) {
+      em('Computador', t)
+      for (const l of ['Left', 'Right']) for (const d of ['Index3', 'Middle3', '']) expect(onde(`${l}Hand${d}`).y, `${l}${d} ${t}`).toBeGreaterThan(tampo + 0.02)
+      expect(Math.abs(onde('LeftHandMiddle3').z - alcance), `${t}`).toBeLessThan(0.1)
+    }
+  })
   it('trocar no meio de outra troca não dá pulo', () => {
     const peso = () => [...ator.faixas.values()].reduce((s, f) => s + f.acao.getEffectiveWeight(), 0)
     em('Parado', 0)
@@ -105,5 +114,25 @@ describe('João ao lado da mesa', () => {
       vistos.add(d.movimento)
     }
     expect(vistos.size).toBe(2)
+  })
+})
+
+describe('João na gerência', () => {
+  const planta = calcularPlanta(SALAS)
+  const eu = (status: Pessoa['status']): Pessoa => ({ id: 'servidor-gerencia', name: 'João', agent: 'pessoa-1', project: 'whatsapp', post: 'gerencia', status, task: 'Lendo as conversas do dia', since: 0 })
+  const outro: Pessoa = { id: 'x', name: 'Naldo', agent: 'pessoa-5', project: 'whatsapp', post: 'primeiro-contato', status: 'typing', task: 'x', since: 0 }
+  const na = (l: Pessoa[]) => colocar(l, planta, sentar(l, planta, new Map(), [], 100))
+
+  it('o corpo dele é um só: sai da lista dos outros e vai para a mesa', () => {
+    const { mesa, gente } = separarJoao(na([eu('typing'), outro]))
+    expect(gente.map((p) => p.name)).toEqual(['Naldo'])
+    const d = sentarNaGerencia(mesa!)
+    expect(d).toMatchObject({ pos: mesa!.pos, giro: mesa!.giro, movimento: 'Computador', fala: 'Lendo as conversas do dia', mesa: { tampo: 0.75 } })
+    expect(d.mesa!.alcance).toBeCloseTo(0.6, 2)
+    expect(mesa!.posto?.endereco).toBe('whatsapp/gerencia')
+  })
+  it('sem relatório para fazer, ele circula', () => {
+    expect(separarJoao(na([eu('idle'), outro]))).toMatchObject({ mesa: undefined, gente: [{ name: 'Naldo' }] })
+    expect(separarJoao(na([outro])).mesa).toBeUndefined()
   })
 })

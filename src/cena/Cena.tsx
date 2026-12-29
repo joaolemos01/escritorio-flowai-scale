@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Box3, PerspectiveCamera, Vector3, type InstancedMesh } from 'three'
 import { criarMapa } from '../planta/caminho'
 import { entrada, type Parada } from '../planta/pontos'
+import { separarJoao } from '../vida/joao'
 import type { Colocada } from '../vida/lugares'
 import { useJoao } from '../vida/useJoao'
 import { SALA, type Planta, type SalaPosta } from '../planta/planta'
@@ -116,14 +117,15 @@ export function Cena(props: Props) {
     return () => clearTimeout(t)
   }, [])
   const mapa = useMemo(() => criarMapa(props.planta), [props.planta])
-  const joao = useJoao(props.planta, props.gente, props.livres, mapa)
+  const { mesa, gente } = useMemo(() => separarJoao(props.gente), [props.gente])
+  const joao = useJoao(props.planta, gente, props.livres, mapa, mesa)
   const fala = joao.destino.fala
   const lista = useMemo(() => etiquetasDe(props.planta, props.aberta, props.gente, fala), [props.planta, props.aberta, props.gente, fala])
   return (
     <div className="palco">
       <Canvas frameloop="demand" shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 28, near: 0.5, far: 400 }}>
         <color attach="background" args={['#080c11']} />
-        <Mundo {...props} mapa={mapa} joao={joao} />
+        <Mundo {...props} gente={gente} mapa={mapa} joao={joao} />
         <Projetor camada={camada} lista={lista} />
       </Canvas>
       <Etiquetas lista={lista} camada={camada} />
