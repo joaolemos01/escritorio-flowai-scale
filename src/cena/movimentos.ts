@@ -31,6 +31,7 @@ export const MEDIDAS: Readonly<Record<string, Medida>> = {
   senvaldo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   quiteria: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   chicao: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  naldo: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
 }
 
 type Faixa = { acao: AnimationAction; peso: number; antes: number }

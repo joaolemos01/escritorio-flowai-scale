@@ -32,12 +32,12 @@ describe('demonstração', () => {
   })
   it('a equipe aparece com nome', () => {
     const nomes = new Set(Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s)).flat().map((p) => p.name).filter(Boolean))
-    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Chika', 'Edivaldo', 'Eli', 'Ervino', 'Frieren', 'Gojo', 'Kakashi', 'Kamaru', 'Marina', 'Mikasa', 'Naruto', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tanjiro', 'Usagi', 'Violeta', 'Zenildo'])
+    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Chika', 'Edivaldo', 'Eli', 'Ervino', 'Frieren', 'Gojo', 'Kakashi', 'Kamaru', 'Marina', 'Mikasa', 'Naldo', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tanjiro', 'Usagi', 'Violeta', 'Zenildo'])
   })
   it('a sala do WhatsApp tem a equipe nas quatro mesas, e o Pix espera o João antes do recibo', () => {
     const sala = (s: number) => cenaDaDemo(s).filter((p) => p.project === 'whatsapp')
     expect(sala(20).map((p) => [p.name, p.post])).toEqual([
-      ['Naruto', 'primeiro-contato'], ['Frieren', 'duvidas'], ['Tanjiro', 'fechamento'], ['Mikasa', 'pos-venda'],
+      ['Naldo', 'primeiro-contato'], ['Frieren', 'duvidas'], ['Tanjiro', 'fechamento'], ['Mikasa', 'pos-venda'],
     ])
     expect(sala(95).find((p) => p.name === 'Tanjiro')).toMatchObject({ status: 'waiting', task: 'Confira um Pix' })
     expect(sala(110).find((p) => p.name === 'Mikasa')).toMatchObject({ status: 'typing', task: 'Mandando o recibo' })

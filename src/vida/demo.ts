@@ -114,7 +114,7 @@ const PAPEIS: Papel[] = [
     [144, 'sites/manutencao', 'shell', 'Guardando as cópias'],
   ] },
   // a conversa anda de mesa em mesa: primeiro contato, dúvidas, fechamento e pós-venda
-  { id: 'contato', agent: 'pessoa-5', name: 'Naruto', falas: [
+  { id: 'contato', agent: 'pessoa-5', name: 'Naldo', falas: [
     [0, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'], [40, 'whatsapp/primeiro-contato', 'typing', 'Perguntando se viu a prévia'],
     [68, 'whatsapp/primeiro-contato', 'idle', 'Mensagens de hoje enviadas'], [122, 'whatsapp/primeiro-contato', 'typing', 'Mandando a primeira mensagem'],
   ] },
