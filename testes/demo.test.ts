@@ -32,15 +32,15 @@ describe('demonstração', () => {
   })
   it('a equipe aparece com nome', () => {
     const nomes = new Set(Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s)).flat().map((p) => p.name).filter(Boolean))
-    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Chika', 'Edivaldo', 'Eli', 'Ervino', 'Filomena', 'Gojo', 'João', 'Kakashi', 'Kamaru', 'Marina', 'Mikasa', 'Naldo', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tonho', 'Usagi', 'Violeta', 'Zenildo'])
+    expect([...nomes].sort()).toEqual(['Bel', 'Buma', 'Chicão', 'Chiquinha', 'Edivaldo', 'Eli', 'Ervino', 'Filomena', 'Gogó', 'João', 'Kaka', 'Kamaru', 'Marina', 'Mika', 'Naldo', 'Nilda', 'Quitéria', 'Renata', 'Robina', 'Senvaldo', 'Tonho', 'Usagilda', 'Violeta', 'Zenildo'])
   })
   it('a sala do WhatsApp tem a equipe nas mesas, e o Pix espera o João antes do recibo', () => {
     const sala = (s: number) => cenaDaDemo(s).filter((p) => p.project === 'whatsapp')
     expect(sala(70).map((p) => [p.name, p.post])).toEqual([
-      ['Naldo', 'primeiro-contato'], ['Filomena', 'duvidas'], ['Tonho', 'fechamento'], ['Mikasa', 'pos-venda'],
+      ['Naldo', 'primeiro-contato'], ['Filomena', 'duvidas'], ['Tonho', 'fechamento'], ['Mika', 'pos-venda'],
     ])
     expect(sala(95).find((p) => p.name === 'Tonho')).toMatchObject({ status: 'waiting', task: 'Confira um Pix' })
-    expect(sala(110).find((p) => p.name === 'Mikasa')).toMatchObject({ status: 'typing', task: 'Mandando o recibo' })
+    expect(sala(110).find((p) => p.name === 'Mika')).toMatchObject({ status: 'typing', task: 'Mandando o recibo' })
   })
   it('o João senta na gerência, faz o relatório e volta a circular', () => {
     const joao = Array.from({ length: VOLTA }, (_, s) => cenaDaDemo(s).find((p) => p.name === 'João'))
@@ -50,7 +50,7 @@ describe('demonstração', () => {
   })
   it('na sala de Postagem o vídeo só entra na fila depois de aprovado, e sai uma rede por vez', () => {
     const sala = (s: number) => cenaDaDemo(s).filter((p) => p.project === 'postagem')
-    expect(sala(20).map((p) => [p.name, p.post])).toEqual([['Nilda', 'fila'], ['Gojo', 'youtube'], ['Usagi', 'instagram'], ['Kakashi', 'facebook'], ['Chika', 'tiktok']])
+    expect(sala(20).map((p) => [p.name, p.post])).toEqual([['Nilda', 'fila'], ['Gogó', 'youtube'], ['Usagilda', 'instagram'], ['Kaka', 'facebook'], ['Chiquinha', 'tiktok']])
     const naFila = Array.from({ length: VOLTA }, (_, s) => s).find((s) => sala(s).some((p) => p.task === 'Colocando o vídeo na fila'))!
     expect(cenaDaDemo(naFila).find((p) => p.id === 'montagem')!.task).toBe('Vídeo aprovado')
     const ordem: string[] = []

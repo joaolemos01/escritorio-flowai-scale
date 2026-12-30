@@ -32,11 +32,17 @@ it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Naldo' })).toBe('naldo')
   expect(corpoDe({ name: 'Filomena' })).toBe('filomena')
   expect(corpoDe({ name: 'Tonho' })).toBe('tonho')
+  expect(corpoDe({ name: 'Mika' })).toBe('mika')
+  expect(corpoDe({ name: 'Gogó' })).toBe('gogo')
+  expect(corpoDe({ name: 'Usagilda' })).toBe('usagilda')
+  expect(corpoDe({ name: 'Kaka' })).toBe('kaka')
+  expect(corpoDe({ name: 'Chiquinha' })).toBe('chiquinha')
   for (const p of [{}, { name: 'Naruto' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
 describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'videos', 'montagem'], ['Edivaldo', 'pessoa-1', 'videos', 'cena-3d'], ['Nilda', 'pessoa-2', 'postagem', 'fila'], ['Eli', 'pessoa-3', 'equipe', 'pesquisa'], ['Zenildo', 'pessoa-5', 'videos', 'audio'], ['Renata', 'pessoa-6', 'qa', 'videos'], ['Robina', 'pessoa-2', 'videos', 'roteiro'],
-  ['Ervino', 'pessoa-5', 'carrossel', 'pauta'], ['Violeta', 'pessoa-6', 'carrossel', 'texto'], ['Marina', 'pessoa-4', 'carrossel', 'capa'], ['Buma', 'pessoa-2', 'sites', 'busca'], ['Senvaldo', 'pessoa-1', 'sites', 'previa'], ['Quitéria', 'pessoa-6', 'sites', 'publicacao'], ['Chicão', 'pessoa-3', 'sites', 'manutencao'], ['Naldo', 'pessoa-5', 'whatsapp', 'primeiro-contato'], ['Filomena', 'pessoa-4', 'whatsapp', 'duvidas'], ['Tonho', 'pessoa-1', 'whatsapp', 'fechamento']] as const)('%s no escritório', (nome, agent, project, post) => {
+  ['Ervino', 'pessoa-5', 'carrossel', 'pauta'], ['Violeta', 'pessoa-6', 'carrossel', 'texto'], ['Marina', 'pessoa-4', 'carrossel', 'capa'], ['Buma', 'pessoa-2', 'sites', 'busca'], ['Senvaldo', 'pessoa-1', 'sites', 'previa'], ['Quitéria', 'pessoa-6', 'sites', 'publicacao'], ['Chicão', 'pessoa-3', 'sites', 'manutencao'], ['Naldo', 'pessoa-5', 'whatsapp', 'primeiro-contato'], ['Filomena', 'pessoa-4', 'whatsapp', 'duvidas'], ['Tonho', 'pessoa-1', 'whatsapp', 'fechamento'],
+  ['Mika', 'pessoa-2', 'whatsapp', 'pos-venda'], ['Gogó', 'pessoa-5', 'postagem', 'youtube'], ['Usagilda', 'pessoa-6', 'postagem', 'instagram'], ['Kaka', 'pessoa-1', 'postagem', 'facebook'], ['Chiquinha', 'pessoa-4', 'postagem', 'tiktok']] as const)('%s no escritório', (nome, agent, project, post) => {
   const arquivo = corpoDe({ name: nome })!, { volta, mesa } = MEDIDAS[arquivo]!
   let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator, sola: [SkinnedMesh, number[]][]
   const onde = (n: string) => (g.scene.getObjectByName(n) as Bone).getWorldPosition(new Vector3())

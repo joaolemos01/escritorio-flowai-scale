@@ -54,21 +54,21 @@ const PAPEIS: Papel[] = [
     [136, 'postagem/fila', 'typing', 'Escrevendo as legendas'],
   ] },
   // o carrossel de antes sai primeiro; o vídeo aprovado sai em uma rede de cada vez
-  { id: 'youtube', agent: 'pessoa-5', name: 'Gojo', falas: [
+  { id: 'youtube', agent: 'pessoa-5', name: 'Gogó', falas: [
     [0, 'postagem/youtube', 'idle', 'Postado hoje'], [98, 'postagem/youtube', 'shell', 'Esperando a hora de postar'],
     [108, 'postagem/youtube', 'typing', 'Postando um vídeo'], [118, 'postagem/youtube', 'idle', 'Postado hoje'],
   ] },
-  { id: 'instagram', agent: 'pessoa-6', name: 'Usagi', falas: [
+  { id: 'instagram', agent: 'pessoa-6', name: 'Usagilda', falas: [
     [0, 'postagem/instagram', 'shell', 'Esperando a hora de postar'], [24, 'postagem/instagram', 'typing', 'Postando um carrossel'],
     [42, 'postagem/instagram', 'idle', 'Postado hoje'], [98, 'postagem/instagram', 'shell', 'Esperando a hora de postar'],
     [118, 'postagem/instagram', 'typing', 'Postando um vídeo'], [128, 'postagem/instagram', 'shell', 'Esperando a hora de postar'],
   ] },
-  { id: 'facebook', agent: 'pessoa-1', name: 'Kakashi', falas: [
+  { id: 'facebook', agent: 'pessoa-1', name: 'Kaka', falas: [
     [0, 'postagem/facebook', 'shell', 'Esperando a hora de postar'], [24, 'postagem/facebook', 'typing', 'Postando um carrossel'],
     [46, 'postagem/facebook', 'idle', 'Postado hoje'], [98, 'postagem/facebook', 'shell', 'Esperando a hora de postar'],
     [128, 'postagem/facebook', 'typing', 'Postando um vídeo'], [138, 'postagem/facebook', 'shell', 'Esperando a hora de postar'],
   ] },
-  { id: 'tiktok', agent: 'pessoa-4', name: 'Chika', falas: [
+  { id: 'tiktok', agent: 'pessoa-4', name: 'Chiquinha', falas: [
     [0, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'], [50, 'postagem/tiktok', 'typing', 'Postando um carrossel'],
     [66, 'postagem/tiktok', 'idle', 'Postado hoje'], [98, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'],
     [138, 'postagem/tiktok', 'typing', 'Postando um vídeo'], [148, 'postagem/tiktok', 'shell', 'Esperando a hora de postar'],
@@ -128,7 +128,7 @@ const PAPEIS: Papel[] = [
     [56, 'whatsapp/fechamento', 'shell', 'Esperando o pagamento'], [86, 'whatsapp/fechamento', 'waiting', 'Confira um Pix'],
     [106, 'whatsapp/fechamento', 'typing', 'Cuidando de uma venda'],
   ] },
-  { id: 'pos-venda', agent: 'pessoa-2', name: 'Mikasa', falas: [
+  { id: 'pos-venda', agent: 'pessoa-2', name: 'Mika', falas: [
     [0, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'], [48, 'whatsapp/pos-venda', 'idle', 'Tudo em dia'],
     [106, 'whatsapp/pos-venda', 'typing', 'Mandando o recibo'], [128, 'whatsapp/pos-venda', 'typing', 'Falando com um cliente'],
   ] },
