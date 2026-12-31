@@ -12,6 +12,8 @@ type Medida = {
   volta: number
   /** Mesa em que os movimentos de quem trabalha foram gravados. */
   mesa?: { tampo: number; alcance: number }
+  /** Altura da etiqueta, em metros, para quem não tem tamanho de gente. */
+  etiqueta?: Partial<Record<Gesto, number>> & { Parado: number }
 }
 /** Medidas de cada um, pelo nome do arquivo. */
 export const MEDIDAS: Readonly<Record<string, Medida>> = {
@@ -39,6 +41,8 @@ export const MEDIDAS: Readonly<Record<string, Medida>> = {
   usagilda: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   kaka: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
   chiquinha: { passo: 1.1, volta: 0.8333, mesa: { tampo: 0.75, alcance: 0.6 } },
+  // tem 30 cm e trabalha em cima dos móveis
+  claudin: { passo: 0.7, volta: 0.1653, mesa: { tampo: 0.75, alcance: 0.6 }, etiqueta: { Parado: 0.75, Chamando: 1.05, Computador: 1.7, Analisando: 1.7, Esperando: 1.7, Fliperama: 2.15, Sentado: 1.25, Cafe: 1.55 } },
 }
 
 type Faixa = { acao: AnimationAction; peso: number; antes: number }

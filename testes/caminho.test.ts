@@ -47,6 +47,11 @@ describe('áreas comuns', () => {
     expect(new Set(livres.map((l) => l.sala))).toEqual(new Set(['jogos', 'lounge', 'copa']))
     for (const l of livres) if (l.pose !== 'sentado') expect(dist(l.pos, mapa.perto(l.pos)), l.id).toBeLessThan(0.35)
   })
+  it('na sinuca há onde o baixinho subir, dentro do tampo', () => {
+    const s = planta.salas.find((x) => x.sala.id === 'jogos')!, m = s.moveis.find((x) => x.modelo === 'sinuca')!, comApoio = livres.filter((l) => l.apoio)
+    expect(comApoio).toHaveLength(3)
+    for (const l of comApoio) expect(dist([l.pos[0] + Math.sin(l.giro) * l.apoio!.frente, l.pos[1] + Math.cos(l.giro) * l.apoio!.frente], [m.pos[0], m.pos[2]]), l.id).toBeLessThan(0.8)
+  })
   it('quem termina espera 8 s na mesa, depois vai para a pausa, e volta quando recebe tarefa', () => {
     const parado = [p('a', { status: 'idle', since: 100, post: 'audio' })]
     const m1 = sentar(parado, planta, new Map(), livres, 105)

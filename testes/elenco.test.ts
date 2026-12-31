@@ -37,6 +37,7 @@ it('só quem é do elenco troca de corpo', () => {
   expect(corpoDe({ name: 'Usagilda' })).toBe('usagilda')
   expect(corpoDe({ name: 'Kaka' })).toBe('kaka')
   expect(corpoDe({ name: 'Chiquinha' })).toBe('chiquinha')
+  expect(corpoDe({ name: 'Claudin' })).toBe('claudin')
   for (const p of [{}, { name: 'Naruto' }, { name: 'constructor' }]) expect(corpoDe(p)).toBeUndefined()
 })
 
@@ -112,5 +113,51 @@ describe.each([['Bel', 'pessoa-4', 'qa', 'gerente'], ['Kamaru', 'pessoa-3', 'vid
     expect(gestos).toEqual(['Computador', 'Analisando', 'Esperando', 'Chamando', 'Parado'])
     expect(gestos.map(naMesa)).toEqual([true, true, true, false, false])
     expect(gestoDe({ pose: 'idle', sala: 'copa' })).toBe('Cafe')
+  })
+})
+
+describe('Claudin, que tem 30 cm e sobe nos móveis', () => {
+  /** Altura de onde ele pisa, em cada movimento. */
+  const PISO: Partial<Record<(typeof DA_EQUIPE)[number], number>> = { Computador: 0.75, Analisando: 0.75, Esperando: 0.782, Fliperama: 1.235, Sentado: 0.434, Cafe: 0.9 }
+  let g: Awaited<ReturnType<GLTFLoader['parseAsync']>>, ator: Ator
+  const v = new Vector3()
+  /** Pontos da malha presos aos ossos pedidos, no instante t. */
+  const pontos = (n: (typeof DA_EQUIPE)[number], t: number, dono: RegExp) => {
+    atuar(ator, n, 0, 0, true); ator.faixas.get(n)!.acao.time = t; ator.mixer.update(0); g.scene.updateMatrixWorld(true)
+    const r: Vector3[] = []
+    g.scene.traverse((o) => {
+      const m = o as SkinnedMesh
+      if (!m.isSkinnedMesh) return
+      m.skeleton.update()
+      const juntas = m.geometry.attributes.skinIndex!
+      for (let i = 0; i < juntas.count; i++) if (dono.test(m.skeleton.bones[juntas.getX(i)]!.name)) r.push(m.getVertexPosition(i, v).applyMatrix4(m.matrixWorld).clone())
+    })
+    return r
+  }
+  beforeAll(async () => {
+    const b = readFileSync('public/pessoas/claudin.glb')
+    g = await new GLTFLoader().parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, '')
+    ator = criarAtor(g.scene, g.animations, MEDIDAS.claudin!.volta)
+  })
+
+  it('tem todos os movimentos, e todos mexem nos mesmos ossos', () => {
+    expect(g.animations.map((a) => a.name).sort()).toEqual([...DA_EQUIPE].sort())
+    const trilhas = g.animations.map((a) => a.tracks.map((t) => t.name).sort())
+    for (const t of trilhas) expect(t).toEqual(trilhas[0])
+  })
+  it('pisa no chão ou em cima do móvel, sem afundar', () => {
+    for (const n of DA_EQUIPE) for (let t = 0; t < g.animations.find((a) => a.name === n)!.duration; t += 0.5) {
+      const alto = Math.min(...pontos(n, t, /^Perna/).map((p) => p.y)) - (PISO[n] ?? 0)
+      expect(alto, `${n} ${t}`).toBeGreaterThan(-0.012)
+      if (!['Chamando', 'Observando', 'Andando'].includes(n)) expect(alto, `${n} ${t}`).toBeLessThan(0.015) // esses pulam
+    }
+  })
+  it('andando, a pata apoiada acompanha o chão', () => {
+    const embaixo = pontos('Parado', 0, /^PernaF2$/).map((p) => p.y < 0.01) // a sola inteira: a quina que encosta troca no meio do passo
+    const sola = (t: number) => { const p = pontos('Andando', t, /^PernaF2$/).filter((_, i) => embaixo[i]); return p.reduce((s, q) => s + q.z, 0) / p.length }
+    expect(sola(0.24) - sola(0.16)).toBeCloseTo(-MEDIDAS.claudin!.volta * 0.08, 2)
+  })
+  it('a caneca só aparece no café', () => {
+    for (const n of DA_EQUIPE) { pontos(n, 1, /^$/); expect((g.scene.getObjectByName('Caneca') as Bone).scale.x, n).toBeCloseTo(n === 'Cafe' ? 1 : 0, 2) }
   })
 })

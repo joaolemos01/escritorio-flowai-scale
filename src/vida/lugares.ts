@@ -1,10 +1,10 @@
 import type { Planta, Ponto, Posto } from '../planta/planta'
-import type { Parada } from '../planta/pontos'
+import type { Apoio, Parada } from '../planta/pontos'
 import type { Pessoa, Pose } from './tipos'
 
 export type Colocada = Pessoa & {
   sala: string; titulo: string; cor: string; posto?: Posto
-  pos: Ponto; giro: number; pose: Pose; tampo: number; alcance: number
+  pos: Ponto; giro: number; pose: Pose; tampo: number; alcance: number; apoio?: Apoio
 }
 type Mesa = { sala: string; posto: Posto }
 
@@ -58,7 +58,7 @@ export function colocar(gente: Pessoa[], planta: Planta, lugar: ReadonlyMap<stri
     const parada = livres.find((l) => l.id === onde)
     if (parada && !p.boss) {
       const cor = dono?.cor ?? '#9ca3af'
-      return [{ ...p, sala: parada.sala, cor, titulo: p.name ?? dono?.nome ?? 'Equipe', pos: parada.pos, giro: parada.giro, pose: parada.pose, tampo: 0.75, alcance: 0.6 }]
+      return [{ ...p, sala: parada.sala, cor, titulo: p.name ?? dono?.nome ?? 'Equipe', pos: parada.pos, giro: parada.giro, pose: parada.pose, tampo: 0.75, alcance: 0.6, ...(parada.apoio && { apoio: parada.apoio }) }]
     }
     const s = planta.salas.find((x) => x.postos.some((q) => q.endereco === onde))
     const posto = s?.postos.find((q) => q.endereco === onde)

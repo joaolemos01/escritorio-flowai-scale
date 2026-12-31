@@ -6,7 +6,7 @@ import type { Colocada } from './lugares'
 /** Nome na equipe → arquivo em public/pessoas. */
 const CORPOS: Readonly<Record<string, string>> = { Bel: 'bel', Kamaru: 'kamaru', Edivaldo: 'edivaldo', Nilda: 'nilda', Eli: 'eli', Zenildo: 'zenildo', Renata: 'renata', Robina: 'robina',
   Ervino: 'ervino', Violeta: 'violeta', Marina: 'marina', Buma: 'buma', Senvaldo: 'senvaldo', Quitéria: 'quiteria', Chicão: 'chicao', Naldo: 'naldo', Filomena: 'filomena', Tonho: 'tonho',
-  Mika: 'mika', Gogó: 'gogo', Usagilda: 'usagilda', Kaka: 'kaka', Chiquinha: 'chiquinha' }
+  Mika: 'mika', Gogó: 'gogo', Usagilda: 'usagilda', Kaka: 'kaka', Chiquinha: 'chiquinha', Claudin: 'claudin' }
 export const corpoDe = (p: { name?: string }) => (p.name && Object.hasOwn(CORPOS, p.name) ? CORPOS[p.name] : undefined)
 
 /** O que cada um deles sabe fazer. */

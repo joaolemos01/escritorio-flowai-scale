@@ -60,7 +60,7 @@ maleta saíram. As poses são feitas por código.
 
 ${Object.entries(pessoas).map(([nome, p]) => `- \`${nome}.glb\`: ${p.credito}`).join('\n')}
 
-\`joao.glb\`, \`bel.glb\`, \`kamaru.glb\`, \`edivaldo.glb\`, \`nilda.glb\`, \`eli.glb\`, \`zenildo.glb\`, \`renata.glb\`, \`robina.glb\`, \`ervino.glb\`, \`violeta.glb\`, \`marina.glb\`, \`buma.glb\`, \`senvaldo.glb\`, \`quiteria.glb\`, \`chicao.glb\`, \`naldo.glb\`, \`filomena.glb\`, \`tonho.glb\`, \`mika.glb\`, \`gogo.glb\`, \`usagilda.glb\`, \`kaka.glb\` e \`chiquinha.glb\` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
+\`joao.glb\`, \`bel.glb\`, \`kamaru.glb\`, \`edivaldo.glb\`, \`nilda.glb\`, \`eli.glb\`, \`zenildo.glb\`, \`renata.glb\`, \`robina.glb\`, \`ervino.glb\`, \`violeta.glb\`, \`marina.glb\`, \`buma.glb\`, \`senvaldo.glb\`, \`quiteria.glb\`, \`chicao.glb\`, \`naldo.glb\`, \`filomena.glb\`, \`tonho.glb\`, \`mika.glb\`, \`gogo.glb\`, \`usagilda.glb\`, \`kaka.glb\`, \`chiquinha.glb\` e \`claudin.glb\` são da FlowAI Scale, modelados e animados no Blender, fora deste repositório. Não são da Polyfork e não estão liberados para uso de terceiros.
 `)
 const conta = {}
 for (const p of prontas) conta[p.como] = (conta[p.como] ?? 0) + 1

@@ -60,6 +60,8 @@ type Corpo = {
   movimento?: Gesto
   /** Metros acima do chão, para a mão acertar uma mesa de outra altura. */
   sobe?: number
+  /** Metros à frente do lugar, só depois de chegar: é como o baixinho sobe no móvel sem atravessar a lateral. */
+  frente?: number
   /** De onde aparece; sem isso, já surge no lugar. */
   vemDe?: Ponto | undefined
   chegou?: (() => void) | undefined
@@ -127,15 +129,17 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
     let longe = 0
     if (!anda) {
       const vira = giroAte(g.rotation.y, c.giro)
-      g.position.x += (c.pos[0] - g.position.x) * k; g.position.z += (c.pos[1] - g.position.z) * k; g.rotation.y += vira * k
-      longe = Math.abs(c.pos[0] - g.position.x) + Math.abs(c.pos[1] - g.position.z) + Math.abs(vira) * (1 - k)
+      const x = c.pos[0] + Math.sin(c.giro) * (c.frente ?? 0), z = c.pos[1] + Math.cos(c.giro) * (c.frente ?? 0)
+      g.position.x += (x - g.position.x) * k; g.position.z += (z - g.position.z) * k; g.rotation.y += vira * k
+      longe = Math.abs(x - g.position.x) + Math.abs(z - g.position.z) + Math.abs(vira) * (1 - k)
     }
     g.position.y += ((anda ? 0 : c.sobe ?? 0) - g.position.y) * k
     e.nasceu = true
     const pose = c.pose ?? 'idle', movimento = c.movimento ?? 'Parado'
     const falta = feito.ator ? atuar(feito.ator, anda ? 'Andando' : movimento, dt, e.andado, parado)
       : aproximar(feito.corpo, posar(feito.corpo, anda ? 'andando' : pose, parado ? 0.4 : fase + e.t, { tampo: c.tampo ?? 0.75, alcance: c.alcance ?? 0.6 }, e.andado), k)
-    onde.set(c.id, [g.position.x, anda ? 2 : ALTURA[feito.ator ? movimento : pose] ?? 1.98, g.position.z])
+    const baixinho = medida?.etiqueta
+    onde.set(c.id, [g.position.x, baixinho ? g.position.y + (baixinho[anda ? 'Parado' : movimento] ?? baixinho.Parado) : anda ? 2 : ALTURA[feito.ator ? movimento : pose] ?? 1.98, g.position.z])
 
     // andando, a sombra é uma mancha no chão: refazer a do prédio a cada passo sairia caro
     const sombra = feito.malhas[0]?.castShadow
@@ -164,11 +168,11 @@ function Personagem({ c, mapa }: { c: Corpo; mapa: Mapa }) {
 type Mesa = { tampo: number; alcance: number }
 
 /** Quem tem corpo próprio traz o movimento gravado; numa mesa diferente da gravação, o corpo se ajeita para a mão cair no teclado. */
-function comCorpo(p: Colocada): Pick<Corpo, 'arquivo' | 'pos' | 'pose' | 'movimento' | 'sobe'> {
+function comCorpo(p: Colocada): Pick<Corpo, 'arquivo' | 'pos' | 'pose' | 'movimento' | 'sobe' | 'frente'> {
   const arquivo = corpoDe(p)
   if (!arquivo) return { arquivo: p.agent, pos: p.pos, pose: p.pose }
   const movimento = gestoDe(p), mesa = naMesa(movimento) ? MEDIDAS[arquivo]?.mesa : undefined
-  if (!mesa) return { arquivo, pos: p.pos, movimento }
+  if (!mesa) return { arquivo, pos: p.pos, movimento, ...(MEDIDAS[arquivo]?.etiqueta && p.apoio) }
   return { arquivo, movimento, ...ajeitar(p, p, mesa) }
 }
 

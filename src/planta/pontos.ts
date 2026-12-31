@@ -3,7 +3,10 @@ import type { Planta, Ponto } from './planta'
 
 export type PoseLivre = 'sentado' | 'jogando' | 'olhando' | 'idle'
 /** Lugar para ficar numa área comum. */
-export type Parada = { id: string; sala: string; pos: Ponto; giro: number; pose: PoseLivre }
+export type Parada = { id: string; sala: string; pos: Ponto; giro: number; pose: PoseLivre; apoio?: Apoio }
+/** Onde sobe quem é baixinho demais para ver por cima do móvel: metros acima do chão e à frente da parada. */
+export type Apoio = { sobe: number; frente: number }
+const APOIOS: Partial<Record<NomeModelo, Apoio>> = { sinuca: { sobe: 0.785, frente: 0.66 } }
 
 /** Onde se fica em volta de cada móvel: [x, z, giro em graus, pose], no espaço do móvel. */
 const EM_VOLTA: Partial<Record<NomeModelo, [number, number, number, PoseLivre][]>> = {
@@ -23,7 +26,8 @@ export function paradas(planta: Planta): Parada[] {
     const tipos = Object.keys(EM_VOLTA) as NomeModelo[]
     return (s?.moveis ?? []).flatMap((m, i) => (EM_VOLTA[m.modelo] ?? []).map(([x, z, g, pose], k): Parada & { ordem: number } => {
       const c = Math.cos(m.giro), n = Math.sin(m.giro)
-      return { id: `${id}:${i}:${k}`, sala: id, pose, giro: m.giro + (g * Math.PI) / 180, pos: [m.pos[0] + x * c + z * n, m.pos[2] - x * n + z * c], ordem: tipos.indexOf(m.modelo) }
+      const apoio = APOIOS[m.modelo]
+      return { id: `${id}:${i}:${k}`, sala: id, pose, ...(apoio && { apoio }), giro: m.giro + (g * Math.PI) / 180, pos: [m.pos[0] + x * c + z * n, m.pos[2] - x * n + z * c], ordem: tipos.indexOf(m.modelo) }
     })).sort((a, b) => a.ordem - b.ordem).map(({ ordem: _, ...p }) => p)
   })
   return Array.from({ length: Math.max(0, ...porArea.map((a) => a.length)) }, (_, i) => porArea.flatMap((a) => a[i] ?? [])).flat()
